@@ -1,0 +1,33 @@
+{
+ "app": "fagellaten",
+ "version": 1,
+ "saved": "2026-12-15 19:03:15",
+ "lists": [
+  {
+   "id": "b",
+   "name": "Kust/hav",
+   "items": [
+    {
+     "id": "2",
+     "gen": "Turdus",
+     "sp": "merula",
+     "sv": "Fiskmås",
+     "type": "song",
+     "q": "A",
+     "length": "0:10",
+     "file": "x"
+    },
+    {
+     "id": "3",
+     "gen": "Turdus",
+     "sp": "merula",
+     "sv": "Tärna",
+     "type": "song",
+     "q": "A",
+     "length": "0:10",
+     "file": "x"
+    }
+   ]
+  }
+ ]
+}

@@ -918,7 +918,7 @@ function renderLists() {
   <div>${l ? `
    <div class="lhead"><h2>${esc(l.name)}</h2>
     ${l.items.length ? `<button class="btn" id="playAll">Spela alla</button><button class="btn sec${repeatList ? ' on' : ''}" id="repList" aria-pressed="${repeatList}">${ICON.repeat} Upprepa listan</button>` : ''}
-    <button class="btn sec" id="ren">Byt namn</button><button class="btn sec" id="del">Ta bort</button></div>
+    <button class="btn sec" id="expOne">Spara listan</button><button class="btn sec" id="ren">Byt namn</button><button class="btn sec" id="del">Ta bort</button></div>
    ${l.items.length ? l.items.map((r, i) => recCard(r, { showName: true, listActions:
      `<button class="icon" data-up="${i}" aria-label="Flytta upp" ${i ? '' : 'disabled'}>${ICON.up}</button><button class="icon" data-rm="${i}" aria-label="Ta bort ur listan">${ICON.x}</button>` })).join('')
     : '<p class="empty">Listan är tom. Sök efter en fågel och tryck på hjärtat för att spara ett läte här.</p>'}`
@@ -927,13 +927,14 @@ function renderLists() {
  v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { activeList = b.dataset.open; renderLists(); });
  $('addL').onsubmit = e => { e.preventDefault(); const n = $('addName').value.trim(); if (!n) return;
   const nl = { id: 'l' + Date.now(), name: n, items: [] }; lists.push(nl); activeList = nl.id; save(); renderLists(); };
- $('exp').onclick = exportLists;
+ $('exp').onclick = () => exportLists();
  $('imp').onclick = openImport;
  if (!l) return;
  v.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { l.items.splice(+b.dataset.rm, 1); save(); renderLists(); });
  v.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [l.items[i - 1], l.items[i]] = [l.items[i], l.items[i - 1]]; save(); renderLists(); });
  const rlb = $('repList'); if (rlb) rlb.onclick = () => { repeatList = !repeatList; paint(); };
  const pa = $('playAll'); if (pa) pa.onclick = () => { queue = { items: l.items, i: 0 }; play(l.items[0], null); };
+ $('expOne').onclick = () => exportLists(l.id);
  $('ren').onclick = () => {
   openPop(`<h3>Byt namn på listan</h3><form id="rf"><input type="text" id="rn" value="${esc(l.name)}"><div class="row"><button class="btn">Spara</button><button type="button" class="btn sec" id="cx">Avbryt</button></div></form>`);
   $('cx').onclick = closePop;
@@ -947,22 +948,31 @@ function renderLists() {
  paint();
 }
 
-const backupText = () => JSON.stringify({ app: 'fagellaten', version: 1, saved: new Date().toLocaleString('sv-SE'), lists }, null, 1);
-const backupName = () => `fagellaten-listor-${new Date().toLocaleDateString('sv-SE')}.json`;
+const backupText = sel => JSON.stringify({ app: 'fagellaten', version: 1, saved: new Date().toLocaleString('sv-SE'), lists: sel }, null, 1);
+// Filnamn utan tecken som filsystem inte tål, t.ex. fagellaten-Skogen-2026-12-15.json
+const backupName = sel => `fagellaten-${sel.length === 1 ? sel[0].name.replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '-') || 'lista' : 'alla-listor'}-${new Date().toLocaleDateString('sv-SE')}.json`;
 
-function exportLists() {
+// onlyId: spara bara en lista; annars väljer man i rutan
+function exportLists(onlyId) {
+ let sel = onlyId ? lists.filter(l => l.id === onlyId) : lists;
  openPop(`<h3>Säkerhetskopiera listorna</h3>
-  <p>Välj hur du vill spara dina ${lists.length} listor.</p>
+  ${onlyId ? `<p>Sparar listan <b>${esc(sel[0]?.name)}</b> (${sel[0]?.items.length || 0} läten).</p>` : `
+  <label style="display:flex;gap:10px;align-items:center;min-height:44px"><span style="flex:none">Vad vill du spara?</span>
+   <select id="exWhich" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px">
+    <option value="">Alla listor (${lists.length})</option>
+    ${lists.map(l => `<option value="${esc(l.id)}">${esc(l.name)} (${l.items.length})</option>`).join('')}
+   </select></label>`}
   <div class="row"><button class="btn" id="exFile">Spara som fil</button><button class="btn sec" id="exCopy">Kopiera som text</button></div>
   <p id="exMsg" role="status" style="font-size:14px;color:var(--soft)">Tips för iPhone: välj <b>Spara i Filer</b> och sedan <b>iCloud Drive</b>, så hittar du filen när du importerar. Med <b>Kopiera som text</b> kan du klistra in kopian i Anteckningar.</p>
   <div class="row"><button class="btn sec" id="exClose" style="margin-left:auto">Stäng</button></div>`);
  $('exClose').onclick = closePop;
+ const w = $('exWhich'); if (w) w.onchange = () => { sel = w.value ? lists.filter(l => l.id === w.value) : lists; };
  $('exFile').onclick = async () => {
-  const text = backupText();
-  const file = new File([text], backupName(), { type: 'application/json' });
+  const text = backupText(sel);
+  const file = new File([text], backupName(sel), { type: 'application/json' });
   // Dela-menyn låter iPhone spara direkt i Filer/iCloud Drive
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-   try { await navigator.share({ files: [file], title: 'Fågelläten – listor' }); $('exMsg').textContent = 'Klart! Kopian är sparad där du valde.'; return; }
+   try { await navigator.share({ files: [file], title: sel.length === 1 ? 'Fågelläten – ' + sel[0].name : 'Fågelläten – listor' }); $('exMsg').textContent = 'Klart! Kopian är sparad där du valde.'; return; }
    catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
@@ -971,7 +981,7 @@ function exportLists() {
   $('exMsg').textContent = 'Filen laddas ner till mappen Hämtade filer.';
  };
  $('exCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText(backupText()); $('exMsg').innerHTML = '<b>Kopierat!</b> Klistra in texten i till exempel Anteckningar och spara den där.'; }
+  try { await navigator.clipboard.writeText(backupText(sel)); $('exMsg').innerHTML = '<b>Kopierat!</b> Klistra in texten i till exempel Anteckningar och spara den där.'; }
   catch { $('exMsg').textContent = 'Kunde inte kopiera. Använd Spara som fil i stället.'; }
  };
 }
