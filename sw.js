@@ -1,6 +1,6 @@
 // Sparar appens egna filer så att den startar även utan nät.
 // Anrop till xeno-canto (sökningar och ljud) går alltid direkt mot nätet.
-const CACHE = 'fagellaten-v2';
+const CACHE = 'fagellaten-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
