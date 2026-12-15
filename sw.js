@@ -1,6 +1,8 @@
 // Sparar appens egna filer så att den startar även utan nät.
-// Anrop till xeno-canto (sökningar och ljud) går alltid direkt mot nätet.
-const CACHE = 'fagellaten-v9';
+// Ljud och sonogram för listor man sparat offline ligger i AUDIO och spelas därifrån.
+// Övriga anrop till xeno-canto (sökningar och ljud) går direkt mot nätet.
+const CACHE = 'fagellaten-v10';
+const AUDIO = 'fagellaten-ljud';   // byts aldrig ut vid uppdateringar
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './arter.txt'];
 
 self.addEventListener('install', e => {
@@ -11,7 +13,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== CACHE && k !== AUDIO).map(k => caches.delete(k)));
     await self.clients.claim();
     // Ladda om öppna fönster så att den nya versionen syns direkt
     const wins = await self.clients.matchAll({ type: 'window' });
@@ -20,7 +22,13 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.method !== 'GET') return;
+  // Ljudfiler och sonogram från xeno-canto: använd den sparade kopian om den finns
+  if (url.hostname === 'xeno-canto.org' && (/\/download$/.test(url.pathname) || url.pathname.startsWith('/sounds/'))) {
+    e.respondWith(caches.open(AUDIO).then(c => c.match(url.href, { ignoreVary: true })).then(hit => hit || fetch(e.request)));
+    return;
+  }
+  if (url.origin !== location.origin) return;
   // Alltid nätet först och förbi webbläsarens minne, så att nya versioner syns direkt.
   // Cachen används bara när telefonen saknar nät.
   e.respondWith(

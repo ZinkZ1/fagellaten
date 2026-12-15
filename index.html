@@ -66,7 +66,11 @@ main.wrap{padding-top:24px;padding-bottom:60px}
 .sono i{position:absolute;inset:0 auto 0 0;width:0;background:#e46b2e33;border-right:2px solid var(--acc)}
 .icon{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--ink)}
 .icon.on{color:var(--acc);border-color:var(--acc)}
-#repList{display:inline-flex;align-items:center;gap:6px}#repList.on{color:var(--acc);border-color:var(--acc)}
+.off{display:inline-block;font-size:12px;font-weight:600;color:#2f7d4f;border:1px solid #2f7d4f;border-radius:6px;padding:0 6px;margin-left:6px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#152230;color:#fff;padding:12px 16px;border-radius:12px;max-width:min(92vw,480px);z-index:30;box-shadow:0 8px 24px #0005}
+#toast[hidden]{display:none}
+#repList{display:inline-flex;align-items:center;gap:6px}#repList.on,#offl.on{color:#2f7d4f;border-color:#2f7d4f}#repList.on{color:var(--acc);border-color:var(--acc)}
 .more{width:100%}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .choices button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px}
@@ -127,6 +131,7 @@ a{color:inherit}
 
 <div class="pop" id="pop" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <audio id="audio" preload="none"></audio>
+<div id="toast" role="status" hidden></div>
 
 <script>
 {
@@ -719,15 +724,27 @@ let queue = null;     // { items, i }
 let repeatId = null;  // inspelning som spelas om och om igen
 let repeatList = false;
 
+/* ---------- Offline ---------- */
+const AUDIO_CACHE = 'fagellaten-ljud';
+const fileUrl = r => r.file && r.file.startsWith('//') ? 'https:' + r.file : (r.file || `https://xeno-canto.org/${r.id}/download`);
+const sonoUrl = r => r.sono?.small ? (r.sono.small.startsWith('//') ? 'https:' + r.sono.small : r.sono.small) : '';
+let offline = new Set();   // ljudadresser som finns sparade i telefonen
+const hasCache = 'caches' in window;
+async function refreshOffline() {
+ if (!hasCache) return;
+ try { const c = await caches.open(AUDIO_CACHE); offline = new Set((await c.keys()).map(q => q.url)); } catch {}
+}
+function toast(msg, ms = 4000) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+
 function recCard(r, opts = {}) {
- const sono = r.sono?.small ? (r.sono.small.startsWith('//') ? 'https:' + r.sono.small : r.sono.small) : '';
+ const sono = sonoUrl(r);
  const fav = inAnyList(r.id);
  const place = [r.loc, r.cnt].filter(Boolean).join(', ');
  return `<div class="rec" data-id="${esc(r.id)}">
   <button class="play" data-act="play" aria-label="Spela">${ICON.play}</button>
   <div class="meta">
    ${opts.showName ? `<b>${esc(r.sv || r.en)}</b> <i>${esc(r.gen + ' ' + r.sp)}</i><br>` : ''}
-   <span class="q ${esc(r.q)}">${esc(r.q || '–')}</span><b>${esc(sweType(r.type))}</b> · ${esc(r.length)}<br>
+   <span class="q ${esc(r.q)}">${esc(r.q || '–')}</span><b>${esc(sweType(r.type))}</b> · ${esc(r.length)}${offline.has(fileUrl(r)) ? '<span class="off">Offline</span>' : ''}<br>
    ${esc(place)}<br>
    <a href="https://xeno-canto.org/${esc(r.id)}" target="_blank" rel="noopener">XC${esc(r.id)}</a> · ${esc(r.rec)}${r.lic ? ` · <a href="${esc(r.lic)}" target="_blank" rel="noopener">licens</a>` : ''}
   </div>
@@ -744,7 +761,7 @@ function remember(list) { list.forEach(r => recIndex.set(String(r.id), r)); }
 function play(r, el) {
  if (current && current.rec.id === r.id && !audio.paused) { audio.pause(); return; }
  if (!current || current.rec.id !== r.id) {
-  audio.src = r.file && r.file.startsWith('//') ? 'https:' + r.file : (r.file || `https://xeno-canto.org/${r.id}/download`);
+  audio.src = fileUrl(r);
  }
  current = { rec: r, el };
  audio.loop = repeatId === String(r.id);
@@ -761,6 +778,11 @@ function paint() {
  const rl = $('repList'); if (rl) { rl.classList.toggle('on', repeatList); rl.setAttribute('aria-pressed', repeatList); }
 }
 audio.addEventListener('play', paint);
+audio.addEventListener('error', () => {
+ if (!current) return;
+ toast(!navigator.onLine && !offline.has(fileUrl(current.rec)) ? 'Ingen internetanslutning. Bara läten i listor du sparat offline kan spelas nu.' : 'Det gick inte att spela upp lätet.');
+ queue = null; paint();
+});
 audio.addEventListener('pause', paint);
 audio.addEventListener('timeupdate', () => {
  if (!current) return;
@@ -918,7 +940,8 @@ function renderLists() {
   <div>${l ? `
    <div class="lhead"><h2>${esc(l.name)}</h2>
     ${l.items.length ? `<button class="btn" id="playAll">Spela alla</button><button class="btn sec${repeatList ? ' on' : ''}" id="repList" aria-pressed="${repeatList}">${ICON.repeat} Upprepa listan</button>` : ''}
-    <button class="btn sec" id="expOne">Spara listan</button><button class="btn sec" id="ren">Byt namn</button><button class="btn sec" id="del">Ta bort</button></div>
+    ${hasCache && l.items.length ? (() => { const left = l.items.filter(i => !offline.has(fileUrl(i))).length;
+     return `<button class="btn sec${left ? '' : ' on'}" id="offl">${left ? (left === l.items.length ? 'Spara offline' : `Spara offline (${left} kvar)`) : 'Sparad offline'}</button>`; })() : ''}<button class="btn sec" id="expOne">Spara listan</button><button class="btn sec" id="ren">Byt namn</button><button class="btn sec" id="del">Ta bort</button></div>
    ${l.items.length ? l.items.map((r, i) => recCard(r, { showName: true, listActions:
      `<button class="icon" data-up="${i}" aria-label="Flytta upp" ${i ? '' : 'disabled'}>${ICON.up}</button><button class="icon" data-rm="${i}" aria-label="Ta bort ur listan">${ICON.x}</button>` })).join('')
     : '<p class="empty">Listan är tom. Sök efter en fågel och tryck på hjärtat för att spara ett läte här.</p>'}`
@@ -935,6 +958,7 @@ function renderLists() {
  const rlb = $('repList'); if (rlb) rlb.onclick = () => { repeatList = !repeatList; paint(); };
  const pa = $('playAll'); if (pa) pa.onclick = () => { queue = { items: l.items, i: 0 }; play(l.items[0], null); };
  $('expOne').onclick = () => exportLists(l.id);
+ const ob = $('offl'); if (ob) ob.onclick = () => openOffline(l);
  $('ren').onclick = () => {
   openPop(`<h3>Byt namn på listan</h3><form id="rf"><input type="text" id="rn" value="${esc(l.name)}"><div class="row"><button class="btn">Spara</button><button type="button" class="btn sec" id="cx">Avbryt</button></div></form>`);
   $('cx').onclick = closePop;
@@ -1037,6 +1061,59 @@ function addLists(inc) {
  $('imMsg').innerHTML = nl || ni ? `<b style="color:#2f7d4f">Klart!</b> ${nl} ${nl === 1 ? 'ny lista' : 'nya listor'} och ${ni} ${ni === 1 ? 'läte' : 'läten'} importerades.` : '<b style="color:#2f7d4f">Klart!</b> Allt i kopian fanns redan i dina listor.';
 }
 
+/* ---------- Spara listor offline ---------- */
+async function openOffline(l) {
+ const left = l.items.filter(i => !offline.has(fileUrl(i)));
+ openPop(`<h3>${left.length ? 'Spara offline' : 'Sparad offline'}: ${esc(l.name)}</h3>
+  ${left.length
+   ? `<p>Ljuden laddas ner till telefonen så att du kan lyssna utan internet. ${left.length} ${left.length === 1 ? 'läte' : 'läten'} återstår (oftast 0,5–5 MB per läte). Ha gärna wifi.</p>`
+   : '<p>Alla läten i listan finns i telefonen och kan spelas utan internet.</p>'}
+  <div class="bar" id="ofBar" hidden><i></i></div>
+  <p id="ofMsg" role="status" style="font-size:14px;color:var(--soft)"></p>
+  <div class="row">${left.length ? '<button class="btn" id="ofGo">Ladda ner</button>' : ''}
+   ${left.length < l.items.length ? '<button class="btn sec" id="ofDel">Ta bort offline-kopior</button>' : ''}
+   <button class="btn sec" id="ofClose" style="margin-left:auto">Stäng</button></div>`);
+ $('ofClose').onclick = closePop;
+ const go = $('ofGo'); if (go) go.onclick = () => downloadList(l);
+ const del = $('ofDel'); if (del) del.onclick = () => removeOffline(l);
+}
+async function downloadList(l) {
+ const go = $('ofGo'); go.disabled = true; go.textContent = 'Laddar ner…';
+ const bar = $('ofBar'), msg = $('ofMsg'); bar.hidden = false;
+ try { await navigator.storage?.persist?.(); } catch {}   // be telefonen att inte rensa bort filerna
+ const c = await caches.open(AUDIO_CACHE);
+ const todo = l.items.filter(i => !offline.has(fileUrl(i)));
+ let done = 0, failed = 0;
+ for (const it of todo) {
+  msg.textContent = `Laddar ner ${done + 1} av ${todo.length}: ${it.sv || it.en || ''}…`;
+  try {
+   // xeno-canto tillåter inte att sidan läser filerna, men de kan sparas och spelas upp ändå
+   for (const u of [fileUrl(it), sonoUrl(it)].filter(Boolean)) {
+    const res = await fetch(u, { mode: 'no-cors', credentials: 'omit' });
+    if (res.type !== 'opaque' && !res.ok) throw new Error('HTTP ' + res.status);
+    await c.put(u, res);
+   }
+   offline.add(fileUrl(it));
+  } catch { failed++; }
+  done++; bar.firstElementChild.style.width = (done / todo.length * 100) + '%';
+ }
+ msg.innerHTML = (failed ? `<b style="color:#c0392b">${failed} ${failed === 1 ? 'läte' : 'läten'} kunde inte laddas ner.</b> Försök igen när du har bättre anslutning. ` : '<b style="color:#2f7d4f">Klart!</b> Listan kan nu spelas utan internet.');
+ go.textContent = failed ? 'Försök igen' : 'Klar'; go.disabled = false;
+ go.onclick = failed ? () => downloadList(l) : closePop;
+ renderLists();
+}
+async function removeOffline(l) {
+ const keep = new Set(lists.filter(x => x !== l).flatMap(x => x.items).map(fileUrl));   // används i andra listor
+ const c = await caches.open(AUDIO_CACHE);
+ for (const it of l.items) {
+  if (keep.has(fileUrl(it))) continue;
+  await c.delete(fileUrl(it)); if (sonoUrl(it)) await c.delete(sonoUrl(it));
+  offline.delete(fileUrl(it));
+ }
+ $('ofMsg').innerHTML = '<b>Borttaget.</b> Offline-kopiorna av listan är raderade från telefonen.';
+ $('ofDel').remove(); renderLists();
+}
+
 /* ---------- API-nyckel ---------- */
 function openKey() {
  openPop(`<h3>API-nyckel för xeno-canto</h3>
@@ -1075,6 +1152,7 @@ if (!store.get('xc-key', '')) {
  out.innerHTML = `<div class="notice">Välkommen! För att hämta läten behöver appen en gratis API-nyckel från xeno-canto. <button class="btn" id="goKey" style="margin-left:8px">Ange nyckel</button></div>`;
  $('goKey').onclick = openKey;
 } else out.innerHTML = '<p class="empty">Skriv ett svenskt fågelnamn ovan. Förslag visas medan du skriver.</p>';
+refreshOffline().then(() => { if (!$('viewLists').hidden) renderLists(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
   // Leta efter en ny version varje gång appen öppnas eller kommer tillbaka i förgrunden
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
