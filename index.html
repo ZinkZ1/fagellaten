@@ -913,7 +913,7 @@ function renderLists() {
   <div class="lnav">
    ${lists.map(x => `<button data-open="${esc(x.id)}" aria-current="${x.id === activeList}">${esc(x.name)} <span>${x.items.length}</span></button>`).join('')}
    <form class="row" id="addL" style="margin-top:4px"><input type="text" id="addName" placeholder="Ny lista" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card)"><button class="btn">Lägg till</button></form>
-   <div class="row"><button class="btn sec" id="exp">Exportera</button><label class="btn sec" style="display:grid;place-items:center;cursor:pointer">Importera<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+   <div class="row"><button class="btn sec" id="exp">Exportera</button><button class="btn sec" id="imp">Importera</button></div>
   </div>
   <div>${l ? `
    <div class="lhead"><h2>${esc(l.name)}</h2>
@@ -928,7 +928,7 @@ function renderLists() {
  $('addL').onsubmit = e => { e.preventDefault(); const n = $('addName').value.trim(); if (!n) return;
   const nl = { id: 'l' + Date.now(), name: n, items: [] }; lists.push(nl); activeList = nl.id; save(); renderLists(); };
  $('exp').onclick = exportLists;
- $('imp').onchange = e => importLists(e.target.files[0]);
+ $('imp').onclick = openImport;
  if (!l) return;
  v.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { l.items.splice(+b.dataset.rm, 1); save(); renderLists(); });
  v.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [l.items[i - 1], l.items[i]] = [l.items[i], l.items[i - 1]]; save(); renderLists(); });
@@ -947,29 +947,65 @@ function renderLists() {
  paint();
 }
 
+const backupText = () => JSON.stringify({ app: 'fagellaten', version: 1, saved: new Date().toLocaleString('sv-SE'), lists }, null, 1);
+const backupName = () => `fagellaten-listor-${new Date().toLocaleDateString('sv-SE')}.json`;
+
 function exportLists() {
- const blob = new Blob([JSON.stringify({ app: 'fagellaten', version: 1, lists }, null, 2)], { type: 'application/json' });
- const a = document.createElement('a');
- a.href = URL.createObjectURL(blob); a.download = 'fagellaten-listor.json'; a.click();
- setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+ openPop(`<h3>Säkerhetskopiera listorna</h3>
+  <p>Välj hur du vill spara dina ${lists.length} listor.</p>
+  <div class="row"><button class="btn" id="exFile">Spara som fil</button><button class="btn sec" id="exCopy">Kopiera som text</button></div>
+  <p id="exMsg" role="status" style="font-size:14px;color:var(--soft)">Tips för iPhone: välj <b>Spara i Filer</b> och sedan <b>iCloud Drive</b>, så hittar du filen när du importerar. Med <b>Kopiera som text</b> kan du klistra in kopian i Anteckningar.</p>
+  <div class="row"><button class="btn sec" id="exClose" style="margin-left:auto">Stäng</button></div>`);
+ $('exClose').onclick = closePop;
+ $('exFile').onclick = async () => {
+  const text = backupText();
+  const file = new File([text], backupName(), { type: 'application/json' });
+  // Dela-menyn låter iPhone spara direkt i Filer/iCloud Drive
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+   try { await navigator.share({ files: [file], title: 'Fågelläten – listor' }); $('exMsg').textContent = 'Klart! Kopian är sparad där du valde.'; return; }
+   catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $('exMsg').textContent = 'Filen laddas ner till mappen Hämtade filer.';
+ };
+ $('exCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(backupText()); $('exMsg').innerHTML = '<b>Kopierat!</b> Klistra in texten i till exempel Anteckningar och spara den där.'; }
+  catch { $('exMsg').textContent = 'Kunde inte kopiera. Använd Spara som fil i stället.'; }
+ };
 }
-function importLists(file) {
- if (!file) return;
- file.text().then(t => {
-  const d = JSON.parse(t);
-  const inc = Array.isArray(d) ? d : d.lists;
-  if (!Array.isArray(inc)) throw 0;
-  inc.forEach(x => {
-   if (!x || !Array.isArray(x.items)) return;
-   const items = x.items.filter(i => i && i.id).map(i => ({ ...i, id: String(i.id) }));
-   lists.push({ id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), name: String(x.name || 'Importerad lista'), items });
-   remember(items);
-  });
-  save(); renderLists();
- }).catch(() => {
-  openPop(`<h3>Kunde inte importera</h3><p>Filen verkar inte vara en export från Fågelläten.</p><div class="row"><button class="btn" id="ok">OK</button></div>`);
-  $('ok').onclick = closePop;
+
+function openImport() {
+ openPop(`<h3>Importera listor</h3>
+  <p>Välj en sparad fil, eller klistra in en kopia du sparat som text.</p>
+  <div class="row"><label class="btn" style="display:grid;place-items:center;cursor:pointer">Välj fil<input type="file" id="imFile" hidden></label></div>
+  <p style="margin:16px 0 6px">Eller klistra in texten här:</p>
+  <textarea id="imText" rows="5" style="width:100%;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder='{"app":"fagellaten", …}'></textarea>
+  <p id="imMsg" role="status"></p>
+  <div class="row"><button class="btn" id="imGo">Importera texten</button><button class="btn sec" id="imClose">Stäng</button></div>`);
+ $('imClose').onclick = closePop;
+ $('imFile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(importText).catch(() => importText('')); };
+ $('imGo').onclick = () => importText($('imText').value);
+}
+
+// Lägger till importerade listor. Finns redan en lista med samma namn läggs bara nya läten till i den.
+function importText(t) {
+ let inc;
+ try { const d = JSON.parse(String(t).trim()); inc = Array.isArray(d) ? d : d.lists; if (!Array.isArray(inc)) throw 0; }
+ catch { $('imMsg').innerHTML = '<b style="color:#c0392b">Det gick inte att läsa.</b> Kontrollera att det är en kopia från Fågelläten och att hela texten kom med.'; return; }
+ let nl = 0, ni = 0;
+ inc.forEach(x => {
+  if (!x || !Array.isArray(x.items)) return;
+  const items = x.items.filter(i => i && i.id).map(i => ({ ...i, id: String(i.id) }));
+  const name = String(x.name || 'Importerad lista');
+  const same = lists.find(l => l.name === name);
+  if (same) { const add = items.filter(i => !same.items.some(j => j.id === i.id)); same.items.push(...add); ni += add.length; }
+  else { lists.push({ id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), name, items }); nl++; ni += items.length; }
+  remember(items);
  });
+ save(); renderLists();
+ $('imMsg').innerHTML = nl || ni ? `<b style="color:#2f7d4f">Klart!</b> ${nl} nya listor och ${ni} läten importerades.` : '<b style="color:#2f7d4f">Klart!</b> Allt i kopian fanns redan i dina listor.';
 }
 
 /* ---------- API-nyckel ---------- */
