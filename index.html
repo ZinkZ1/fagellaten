@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fågelläten</title>
-<meta name="description" content="Sök fåglar på svenska och lyssna på de bästa sång- och lockinspelningarna från xeno-canto. Spara favoritläten i egna listor.">
+<meta name="description" content="Sök fåglar på svenska med förslag medan du skriver, och lyssna på de bästa sång- och lockinspelningarna från xeno-canto. Spara favoritläten i egna listor.">
 <meta name="theme-color" content="#16324f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -36,7 +36,13 @@ nav{display:flex;gap:6px}
 nav button,.ghost{background:transparent;border:1.5px solid #ffffff40;border-radius:999px;padding:9px 16px;min-height:44px;color:var(--bandink)}
 nav button[aria-pressed=true]{background:var(--bandink);color:var(--band);border-color:var(--bandink)}
 form.search{display:flex;gap:8px;margin-top:18px}
-form.search input{flex:1;font-size:18px;padding:14px 16px;border-radius:12px;border:0;background:#fff;color:#152230;min-height:52px}
+form.search .combo{flex:1;position:relative}
+#sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;margin:0;padding:6px;list-style:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0004;max-height:min(60vh,420px);overflow-y:auto}
+#sugg li{display:block;padding:8px 12px;min-height:44px;border-radius:8px;cursor:pointer;line-height:1.3}
+#sugg li[aria-selected=true],#sugg li:hover{background:var(--card)}
+#sugg li i{display:block;color:var(--soft);font-size:14px}
+#sugg li mark{background:none;color:var(--acc);font-weight:600}
+form.search input{width:100%;font-size:18px;padding:14px 16px;border-radius:12px;border:0;background:#fff;color:#152230;min-height:52px}
 .btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:0 20px;min-height:44px;font-weight:600}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .sub{color:#c7d4e2;font-size:14px;margin:8px 0 0}
@@ -101,8 +107,11 @@ a{color:inherit}
    </nav>
   </div>
   <form class="search" id="form" autocomplete="off">
-   <input id="q" list="birdnames" placeholder="Sök fågel, t.ex. koltrast, talltita, rödhake…" aria-label="Fågelnamn">
-   <datalist id="birdnames"></datalist>
+   <div class="combo">
+    <input id="q" placeholder="Sök fågel, t.ex. koltrast, talltita, rödhake…" aria-label="Fågelnamn"
+     role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <ul id="sugg" role="listbox" hidden></ul>
+   </div>
    <button class="btn">Sök</button>
   </form>
   <p class="sub">Svenska namn översätts till latin och de bästa inspelningarna (kvalitet A, sedan B) av sång och lockläte hämtas från xeno-canto. Inspelningar från Norden visas först.</p>
@@ -323,7 +332,6 @@ Lövsångare|Phylloscopus trochilus
 Gransångare|Phylloscopus collybita
 Nordsångare|Phylloscopus borealis
 Lundsångare|Phylloscopus trochiloides
-Taigasångare|Phylloscopus inornatus
 Kungsfågelsångare|Phylloscopus proregulus
 Trastsångare|Acrocephalus arundinaceus
 Vattensångare|Acrocephalus paludicola
@@ -402,6 +410,139 @@ Gulsparv|Emberiza citrinella
 Ortolansparv|Emberiza hortulana
 Videsparv|Emberiza rustica
 Dvärgsparv|Emberiza pusilla
+Tajgasångare|Phylloscopus inornatus
+Spetsbergsgås|Anser brachyrhynchus
+Tundrasädgås|Anser serrirostris
+Rödhalsad gås|Branta ruficollis
+Rostand|Tadorna ferruginea
+Rödhuvad dykand|Netta rufina
+Vitögd dykand|Aythya nyroca
+Ringand|Aythya collaris
+Strömand|Histrionicus histrionicus
+Vitnackad svärta|Melanitta perspicillata
+Islandsknipa|Bucephala islandica
+Vitnäbbad islom|Gavia adamsii
+Grålira|Ardenna grisea
+Mindre lira|Puffinus puffinus
+Stormsvala|Hydrobates pelagicus
+Klykstjärtad stormsvala|Hydrobates leucorhous
+Dvärgrördrom|Ixobrychus minutus
+Natthäger|Nycticorax nycticorax
+Rallhäger|Ardeola ralloides
+Kohäger|Bubulcus ibis
+Silkeshäger|Egretta garzetta
+Purpurhäger|Ardea purpurea
+Svart stork|Ciconia nigra
+Bronsibis|Plegadis falcinellus
+Skedstork|Platalea leucorodia
+Ormörn|Circaetus gallicus
+Stäpphök|Circus macrourus
+Större skrikörn|Clanga clanga
+Mindre skrikörn|Clanga pomarina
+Stäppörn|Aquila nipalensis
+Dvärgörn|Hieraaetus pennatus
+Rödfalk|Falco naumanni
+Aftonfalk|Falco vespertinus
+Mindre sumphöna|Zapornia parva
+Dvärgsumphöna|Zapornia pusilla
+Styltlöpare|Himantopus himantopus
+Tjockfot|Burhinus oedicnemus
+Rödvingad vadarsvala|Glareola pratincola
+Svartvingad vadarsvala|Glareola nordmanni
+Svartbent strandpipare|Charadrius alexandrinus
+Stäppvipa|Vanellus gregarius
+Amerikansk tundrapipare|Pluvialis dominica
+Sibirisk tundrapipare|Pluvialis fulva
+Tereksnäppa|Xenus cinereus
+Dammsnäppa|Tringa stagnatilis
+Tuvsnäppa|Calidris melanotos
+Vitgumpsnäppa|Calidris fuscicollis
+Prärielöpare|Calidris subruficollis
+Bredstjärtad labb|Stercorarius pomarinus
+Alkekung|Alle alle
+Spetsbergsgrissla|Uria lomvia
+Tärnmås|Xema sabini
+Ismås|Pagophila eburnea
+Rosenmås|Rhodostethia rosea
+Svarthuvad mås|Ichthyaetus melanocephalus
+Medelhavstrut|Larus michahellis
+Kaspisk trut|Larus cachinnans
+Vittrut|Larus hyperboreus
+Vitvingad trut|Larus glaucoides
+Sandtärna|Gelochelidon nilotica
+Skäggtärna|Chlidonias hybrida
+Vitvingad tärna|Chlidonias leucopterus
+Rosentärna|Sterna dougallii
+Dvärguv|Otus scops
+Minervauggla|Athene noctua
+Alpseglare|Tachymarptis melba
+Blek tornseglare|Apus pallidus
+Syrisk hackspett|Dendrocopos syriacus
+Rödhuvad törnskata|Lanius senator
+Svartpannad törnskata|Lanius minor
+Isabellatörnskata|Lanius isabellinus
+Brun törnskata|Lanius cristatus
+Masktörnskata|Lanius nubicus
+Alpkaja|Pyrrhocorax graculus
+Alpkråka|Pyrrhocorax pyrrhocorax
+Azurmes|Cyanistes cyanus
+Kalanderlärka|Melanocorypha calandra
+Svart lärka|Melanocorypha yeltoniensis
+Vitvingad lärka|Alauda leucoptera
+Korttålärka|Calandrella brachydactyla
+Mindre korttålärka|Alaudala rufescens
+Klippsvala|Ptyonoprogne rupestris
+Rostgumpsvala|Cecropis daurica
+Brunsångare|Phylloscopus fuscatus
+Humes sångare|Phylloscopus humei
+Bergsångare|Phylloscopus bonelli
+Balkansångare|Phylloscopus orientalis
+Iberisk gransångare|Phylloscopus ibericus
+Kaveldunsångare|Acrocephalus melanopogon
+Fältsångare|Acrocephalus agricola
+Polyglottsångare|Hippolais polyglotta
+Eksångare|Hippolais olivetorum
+Stäppsångare|Iduna caligata
+Rödstrupig sångare|Curruca cantillans
+Sammetshätta|Curruca melanocephala
+Provencesångare|Curruca undata
+Mästersångare|Curruca hortensis
+Glasögonsångare|Curruca conspicillata
+Murkrypare|Tichodroma muraria
+Guldtrast|Zoothera aurea
+Sibirisk trast|Geokichla sibirica
+Svarthalsad trast|Turdus atrogularis
+Rödhalsad trast|Turdus ruficollis
+Bruntrast|Turdus eunomus
+Stentrast|Monticola saxatilis
+Blåtrast|Monticola solitarius
+Taigaflugsnappare|Ficedula albicilla
+Rubinnäktergal|Calliope calliope
+Blåstjärt|Tarsiger cyanurus
+Sibirisk buskskvätta|Saxicola maurus
+Isabellastenskvätta|Oenanthe isabellina
+Nunnestenskvätta|Oenanthe pleschanka
+Medelhavsstenskvätta|Oenanthe hispanica
+Östlig medelhavsstenskvätta|Oenanthe melanoleuca
+Ökenstenskvätta|Oenanthe deserti
+Svart stenskvätta|Oenanthe leucura
+Vitkronad stenskvätta|Oenanthe leucopyga
+Cypernstenskvätta|Oenanthe cypriaca
+Alpjärnsparv|Prunella collaris
+Sibirisk järnsparv|Prunella montanella
+Citronärla|Motacilla citreola
+Större piplärka|Anthus richardi
+Olivpiplärka|Anthus hodgsoni
+Tundrapiplärka|Anthus gustavi
+Vattenpiplärka|Anthus spinoletta
+Citronsiska|Carduelis citrinella
+Trumpetarfink|Bucanetes githagineus
+Kornsparv|Emberiza calandra
+Klippsparv|Emberiza cia
+Häcksparv|Emberiza cirlus
+Tallsparv|Emberiza leucocephalos
+Svarthuvad sparv|Emberiza melanocephala
+Gyllensparv|Emberiza aureola
 Sävsparv|Emberiza schoeniclus`;
 
 const BIRDS = RAW.split('\n').map(l => { const [sv, la] = l.split('|'); return { sv, la }; });
@@ -436,7 +577,51 @@ const ICON = {
 };
 
 /* ---------- Namnuppslag ---------- */
-$('birdnames').innerHTML = BIRDS.map(b => `<option value="${esc(b.sv)}">${esc(b.la)}</option>`).join('');
+// Förslag medan man skriver. Träffar i början av namnet först, sedan inne i namnet
+// (så att "stenskvätta" även ger nunnestenskvätta, ökenstenskvätta …), sedan latinska namn.
+function suggest(text) {
+ const f = flat(text); if (!f) return [];
+ const rank = b => {
+  const sv = flat(b.sv), la = flat(b.la);
+  if (sv === f) return 0;
+  if (sv.startsWith(f)) return 1;
+  if (sv.split(' ').some(w => w.startsWith(f))) return 2;
+  if (sv.includes(f)) return 3;
+  if (la.startsWith(f) || la.split(' ').some(w => w.startsWith(f))) return 4;
+  return 9;
+ };
+ const seen = new Set();
+ return BIRDS.map(b => ({ b, r: rank(b) })).filter(x => x.r < 9)
+  .sort((a, b) => a.r - b.r || a.b.sv.localeCompare(b.b.sv, 'sv'))
+  .filter(x => !seen.has(x.b.la) && seen.add(x.b.la)).slice(0, 15).map(x => x.b);
+}
+function highlight(name, text) {
+ const f = flat(text), i = flat(name).indexOf(f);
+ return i < 0 ? esc(name) : esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + f.length)) + '</mark>' + esc(name.slice(i + f.length));
+}
+const qIn = $('q'), sugg = $('sugg');
+let suggItems = [], suggSel = -1;
+function closeSugg() { sugg.hidden = true; qIn.setAttribute('aria-expanded', 'false'); qIn.removeAttribute('aria-activedescendant'); suggSel = -1; }
+function drawSugg() {
+ sugg.innerHTML = suggItems.map((b, i) => `<li role="option" id="sg${i}" data-i="${i}" aria-selected="${i === suggSel}"><span>${highlight(b.sv, qIn.value)}</span><i>${esc(b.la)}</i></li>`).join('');
+ sugg.hidden = !suggItems.length;
+ qIn.setAttribute('aria-expanded', String(!!suggItems.length));
+ if (suggSel >= 0) { qIn.setAttribute('aria-activedescendant', 'sg' + suggSel); $('sg' + suggSel)?.scrollIntoView({ block: 'nearest' }); }
+ else qIn.removeAttribute('aria-activedescendant');
+}
+function pick(b) { qIn.value = b.sv; closeSugg(); qIn.blur(); load(b.sv, b.la); }
+qIn.addEventListener('input', () => { suggItems = suggest(qIn.value); suggSel = -1; drawSugg(); });
+qIn.addEventListener('focus', () => { if (qIn.value) { suggItems = suggest(qIn.value); drawSugg(); } });
+qIn.addEventListener('keydown', e => {
+ if (sugg.hidden) return;
+ if (e.key === 'ArrowDown') { e.preventDefault(); suggSel = (suggSel + 1) % suggItems.length; drawSugg(); }
+ else if (e.key === 'ArrowUp') { e.preventDefault(); suggSel = suggSel <= 0 ? suggItems.length - 1 : suggSel - 1; drawSugg(); }
+ else if (e.key === 'Enter' && suggSel >= 0) { e.preventDefault(); pick(suggItems[suggSel]); }
+ else if (e.key === 'Escape') closeSugg();
+});
+// pointerdown i stället för click, så att valet sker innan rutan tappar fokus
+sugg.addEventListener('pointerdown', e => { const li = e.target.closest('li'); if (!li) return; e.preventDefault(); pick(suggItems[+li.dataset.i]); });
+qIn.addEventListener('blur', () => setTimeout(closeSugg, 150));
 
 function resolve(input) {
  const n = norm(input), f = flat(input);
@@ -608,7 +793,7 @@ document.addEventListener('click', e => {
 const out = $('out');
 let shown = null;
 
-$('form').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });
+$('form').addEventListener('submit', e => { e.preventDefault(); closeSugg(); qIn.blur(); search(qIn.value); });
 
 async function search(text) {
  show('search');
