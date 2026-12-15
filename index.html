@@ -818,7 +818,10 @@ if (!store.get('xc-key', '')) {
  out.innerHTML = `<div class="notice">Välkommen! För att hämta läten behöver appen en gratis API-nyckel från xeno-canto. <button class="btn" id="goKey" style="margin-left:8px">Ange nyckel</button></div>`;
  $('goKey').onclick = openKey;
 } else out.innerHTML = '<p class="empty">Skriv ett svenskt fågelnamn ovan. Förslag visas medan du skriver.</p>';
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+  // Leta efter en ny version varje gång appen öppnas eller kommer tillbaka i förgrunden
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+ }).catch(() => {});
 }
 </script>
 </body>
