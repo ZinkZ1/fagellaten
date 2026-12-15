@@ -410,9 +410,17 @@ const flat = s => norm(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
 /* ---------- Hjälpare ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Om webbläsaren inte låter sidan spara (t.ex. Safari med lokal fil eller en förhandsvisning)
+// hålls allt i minnet i stället, så att appen ändå fungerar medan sidan är öppen.
+const mem = {};
+let storageOK = true;
+try { localStorage.setItem('xc-test', '1'); localStorage.removeItem('xc-test'); } catch { storageOK = false; }
 const store = {
- get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
- set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+ get(k, d) {
+  if (k in mem) return mem[k];
+  try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; }
+ },
+ set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch { storageOK = false; } }
 };
 const ICON = {
  play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
@@ -451,17 +459,27 @@ const NORDIC = new Set(['Norway', 'Finland', 'Denmark', 'Estonia', 'Latvia', 'Li
 const EUROPE = new Set(['United Kingdom','Ireland','Netherlands','Belgium','Germany','Poland','France','Switzerland','Austria','Czech Republic','Czechia','Slovakia','Hungary','Spain','Portugal','Italy','Slovenia','Croatia','Romania','Bulgaria','Greece','Belarus','Ukraine','Russian Federation','Luxembourg','Serbia','Bosnia Herzegovina','Montenegro','North Macedonia','Albania','Moldova']);
 const cache = new Map();
 
-async function xc(query) {
- const key = store.get('xc-key', '');
- if (!key) throw new Error('NOKEY');
- const url = `${API}?query=${encodeURIComponent(query)}&per_page=100&key=${encodeURIComponent(key)}`;
- if (cache.has(url)) return cache.get(url);
+// Rensar bort mellanslag, citattecken och ett eventuellt inklistrat "key=" före nyckeln
+const cleanKey = k => String(k || '').trim().replace(/^key\s*[=:]\s*/i, '').replace(/^["']|["']$/g, '').trim();
+
+class XCError extends Error { constructor(code, detail) { super(code); this.detail = detail || ''; } }
+
+async function xc(query, perPage = 500, keyOverride) {
+ const key = cleanKey(keyOverride ?? store.get('xc-key', ''));
+ if (!key) throw new XCError('NOKEY');
+ const url = `${API}?query=${encodeURIComponent(query)}&per_page=${perPage}&key=${encodeURIComponent(key)}`;
+ if (!keyOverride && cache.has(url)) return cache.get(url);
  let res;
- try { res = await fetch(url); } catch { throw new Error('NET'); }
- const data = await res.json().catch(() => ({}));
- if (!res.ok) throw new Error(res.status === 401 ? 'BADKEY' : (data.message || 'HTTP ' + res.status));
- cache.set(url, data.recordings || []);
- return data.recordings || [];
+ try { res = await fetch(url); } catch (e) { throw new XCError('NET', e.message); }
+ const text = await res.text();
+ let data = null; try { data = JSON.parse(text); } catch {}
+ if (!res.ok || !data) {
+  const detail = `HTTP ${res.status}${data?.message ? ': ' + data.message : text ? ': ' + text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) : ''}`;
+  throw new XCError(res.status === 401 ? 'BADKEY' : 'HTTP', detail);
+ }
+ const recs = (data.recordings || []).filter(r => r.file);   // skyddade arter saknar ljudfil
+ if (!keyOverride) cache.set(url, recs);
+ return recs;
 }
 
 const secs = l => { const p = String(l || '0').split(':').map(Number); return p.reduce((a, b) => a * 60 + b, 0); };
@@ -474,25 +492,26 @@ function score(r) {
  return s;
 }
 
-async function best(gen, sp, type) {
- const isType = r => {
-  const t = (r.type || '').toLowerCase();
-  return type === 'song' ? /\bsong\b/.test(t) : /\bcall\b/.test(t) && !/\bsong\b/.test(t);
- };
+const isSong = r => /\bsong\b/i.test(r.type || '');
+const isCall = r => /\bcall\b/i.test(r.type || '') && !isSong(r);
+
+// Hämtar sång och lockläte för en art: först kvalitet A, sedan B om det behövs
+async function bestBoth(gen, sp) {
  const exact = r => r.gen?.toLowerCase() === gen.toLowerCase() && r.sp?.toLowerCase() === sp.toLowerCase();
+ const name = `${gen} ${sp}`.toLowerCase();
  let all = [];
  for (const q of ['A', 'B']) {
-  const rs = await xc(`gen:${gen} sp:${sp} type:"${type}" q:${q}`);
-  all = all.concat(rs.filter(r => exact(r) && isType(r)));
-  if (all.length >= 8) break;
+  all = all.concat((await xc(`sp:"${name}" q:${q}`)).filter(exact));
+  if (all.filter(isSong).length >= 8 && all.filter(isCall).length >= 8) break;
  }
  const seen = new Set();
- return all.filter(r => !seen.has(r.id) && seen.add(r.id)).sort((a, b) => score(b) - score(a)).slice(0, 20);
+ all = all.filter(r => !seen.has(r.id) && seen.add(r.id)).sort((a, b) => score(b) - score(a));
+ return [all.filter(isSong).slice(0, 20), all.filter(isCall).slice(0, 20)];
 }
 
 // Om släktnamnet bytts (taxonomin ändras) – leta upp arten via artepitetet
 async function fixGenus(gen, sp) {
- const rs = await xc(`sp:${sp} area:europe`);
+ const rs = await xc(`sp:${sp.toLowerCase()} grp:birds`, 100);
  const count = {};
  rs.filter(r => r.sp?.toLowerCase() === sp.toLowerCase()).forEach(r => count[r.gen] = (count[r.gen] || 0) + 1);
  const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
@@ -588,7 +607,7 @@ async function search(text) {
  if (res.en) {
   out.innerHTML = `<p><span class="spin"></span>Hittar inte <b>${esc(text)}</b> bland svenska namn – provar som engelskt namn…</p>`;
   try {
-   const rs = await xc(`en:"${res.en}" q:A`);
+   const rs = await xc(`en:"${res.en.replace(/"/g, '')}" q:A`, 50);
    const r = rs[0];
    if (!r) { out.innerHTML = `<div class="notice">Ingen fågel hittades för <b>${esc(text)}</b>. Prova ett annat namn eller det latinska namnet.</div>`; return; }
    return load('', r.gen + ' ' + r.sp, r.en);
@@ -602,10 +621,10 @@ async function load(sv, la, en) {
  out.innerHTML = `<div class="species"><h2>${esc(sv || en || la)}</h2><span class="latin">${esc(la)}</span></div>
   <p><span class="spin"></span>Hämtar de bästa inspelningarna…</p>`;
  try {
-  let [song, call] = await Promise.all([best(gen, sp, 'song'), best(gen, sp, 'call')]);
+  let [song, call] = await bestBoth(gen, sp);
   if (!song.length && !call.length) {
    const g = await fixGenus(gen, sp);
-   if (g) { gen = g; [song, call] = await Promise.all([best(gen, sp, 'song'), best(gen, sp, 'call')]); }
+   if (g) { gen = g; [song, call] = await bestBoth(gen, sp); }
   }
   const name = sv || en || la;
   [...song, ...call].forEach(r => r.sv = name);
@@ -628,13 +647,17 @@ function renderResults() {
  paint();
 }
 
+function explain(err) {
+ const m = err.message, d = err.detail ? `<br><small>Svar: ${esc(err.detail)}</small>` : '';
+ if (m === 'NOKEY') return 'Ingen API-nyckel är sparad.';
+ if (m === 'BADKEY') return `xeno-canto godkände inte nyckeln. Kontrollera att du kopierat hela nyckeln från kontosidan och att din e-postadress är bekräftad.${d}`;
+ if (m === 'NET') return `Kunde inte nå xeno-canto. Om du öppnat filen i en förhandsvisning (t.ex. i Claude-appen, Filer eller ett mejl) blockeras anropen – öppna den i stället i Chrome, Safari eller Firefox. Kontrollera annars internetanslutningen.${d}`;
+ return `xeno-canto svarade med ett fel.${d}`;
+}
 function fail(err) {
- const m = err.message;
- out.innerHTML = m === 'NOKEY' || m === 'BADKEY'
-  ? `<div class="notice">${m === 'BADKEY' ? 'API-nyckeln godtogs inte av xeno-canto.' : 'Du behöver en API-nyckel från xeno-canto (gratis).'} <button class="btn" id="goKey" style="margin-left:8px">Ange nyckel</button></div>`
-  : m === 'NET'
-  ? `<div class="notice">Kunde inte nå xeno-canto. Kontrollera internetanslutningen och försök igen.</div>`
-  : `<div class="notice">Fel från xeno-canto: ${esc(m)}</div>`;
+ console.error('xeno-canto', err.message, err.detail);
+ const keyIssue = err.message === 'NOKEY' || err.message === 'BADKEY';
+ out.innerHTML = `<div class="notice">${explain(err)}${keyIssue ? ' <button class="btn" id="goKey" style="margin-left:8px">Ange nyckel</button>' : ''}</div>`;
  const g = $('goKey'); if (g) g.onclick = openKey;
 }
 
@@ -747,10 +770,19 @@ function openKey() {
   <ol><li>Skapa ett konto på <a href="https://xeno-canto.org/auth/register" target="_blank" rel="noopener">xeno-canto.org</a> och bekräfta e-postadressen.</li>
   <li>Kopiera nyckeln från din <a href="https://xeno-canto.org/account" target="_blank" rel="noopener">kontosida</a>.</li></ol>
   <form id="kf"><input type="password" id="kv" placeholder="Klistra in nyckeln" value="${esc(store.get('xc-key', ''))}">
-  <div class="row"><button class="btn">Spara</button><button type="button" class="btn sec" id="kc">Avbryt</button></div></form>
-  <p style="font-size:13px;color:var(--soft)">Nyckeln sparas bara i den här webbläsaren.</p>`);
+  <div class="row"><button class="btn">Spara</button><button type="button" class="btn sec" id="kt">Testa nyckeln</button><button type="button" class="btn sec" id="kc">Avbryt</button></div></form>
+  <p id="kr" role="status"></p>
+  <p style="font-size:13px;color:var(--soft)">${storageOK ? 'Nyckeln sparas bara i den här webbläsaren.' : 'Obs! Webbläsaren låter inte sidan spara något här, så nyckeln och listorna glöms när sidan stängs. Öppna appen från en webbadress (t.ex. GitHub Pages) för att spara dem.'}</p>`);
  $('kc').onclick = closePop;
- $('kf').onsubmit = e => { e.preventDefault(); store.set('xc-key', $('kv').value.trim()); cache.clear(); closePop(); if ($('q').value) search($('q').value); };
+ $('kt').onclick = async () => {
+  const kr = $('kr');
+  kr.innerHTML = '<span class="spin"></span>Testar…';
+  try {
+   const rs = await xc('sp:"turdus merula" q:A', 50, $('kv').value);
+   kr.innerHTML = `<b style="color:#2f7d4f">Nyckeln fungerar!</b> Hittade ${rs.length} inspelningar av koltrast.`;
+  } catch (err) { kr.innerHTML = '<b style="color:#c0392b">Det fungerade inte.</b> ' + explain(err); }
+ };
+ $('kf').onsubmit = e => { e.preventDefault(); store.set('xc-key', cleanKey($('kv').value)); cache.clear(); closePop(); if ($('q').value) search($('q').value); else out.innerHTML = '<p class="empty">Nyckeln är sparad. Skriv ett svenskt fågelnamn ovan.</p>'; };
 }
 
 /* ---------- Flikar ---------- */
