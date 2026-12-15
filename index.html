@@ -123,7 +123,7 @@ a{color:inherit}
  <section id="viewLists" hidden></section>
 </main>
 
-<footer class="wrap">Alla inspelningar kommer från <a href="https://xeno-canto.org" target="_blank" rel="noopener">xeno-canto.org</a> och tillhör respektive inspelare under angiven Creative Commons-licens. Favoritlistorna sparas bara i den här webbläsaren. Använd Exportera för att ta med dem till en annan enhet.</footer>
+<footer class="wrap">Alla inspelningar kommer från <a href="https://xeno-canto.org" target="_blank" rel="noopener">xeno-canto.org</a> och tillhör respektive inspelare under angiven Creative Commons-licens. Svenska fågelnamn från <a href="https://github.com/birdnet-team/BirdNET-Analyzer" target="_blank" rel="noopener">BirdNET</a> (Cornell Lab of Ornithology och TU Chemnitz, CC BY-NC-SA 4.0). Favoritlistorna sparas bara i den här webbläsaren. Använd Exportera för att ta med dem till en annan enhet.</footer>
 
 <div class="pop" id="pop" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <audio id="audio" preload="none"></audio>
@@ -477,7 +477,7 @@ Dvärguv|Otus scops
 Minervauggla|Athene noctua
 Alpseglare|Tachymarptis melba
 Blek tornseglare|Apus pallidus
-Syrisk hackspett|Dendrocopos syriacus
+Balkanspett|Dendrocopos syriacus
 Rödhuvad törnskata|Lanius senator
 Svartpannad törnskata|Lanius minor
 Isabellatörnskata|Lanius isabellinus
@@ -490,23 +490,23 @@ Kalanderlärka|Melanocorypha calandra
 Svart lärka|Melanocorypha yeltoniensis
 Vitvingad lärka|Alauda leucoptera
 Korttålärka|Calandrella brachydactyla
-Mindre korttålärka|Alaudala rufescens
+Dvärglärka|Alaudala rufescens
 Klippsvala|Ptyonoprogne rupestris
 Rostgumpsvala|Cecropis daurica
 Brunsångare|Phylloscopus fuscatus
-Humes sångare|Phylloscopus humei
+Bergtajgasångare|Phylloscopus humei
 Bergsångare|Phylloscopus bonelli
 Balkansångare|Phylloscopus orientalis
 Iberisk gransångare|Phylloscopus ibericus
 Kaveldunsångare|Acrocephalus melanopogon
 Fältsångare|Acrocephalus agricola
 Polyglottsångare|Hippolais polyglotta
-Eksångare|Hippolais olivetorum
+Olivsångare|Hippolais olivetorum
 Stäppsångare|Iduna caligata
 Rödstrupig sångare|Curruca cantillans
 Sammetshätta|Curruca melanocephala
 Provencesångare|Curruca undata
-Mästersångare|Curruca hortensis
+Herdesångare|Curruca hortensis
 Glasögonsångare|Curruca conspicillata
 Murkrypare|Tichodroma muraria
 Guldtrast|Zoothera aurea
@@ -516,7 +516,7 @@ Rödhalsad trast|Turdus ruficollis
 Bruntrast|Turdus eunomus
 Stentrast|Monticola saxatilis
 Blåtrast|Monticola solitarius
-Taigaflugsnappare|Ficedula albicilla
+Tajgaflugsnappare|Ficedula albicilla
 Rubinnäktergal|Calliope calliope
 Blåstjärt|Tarsiger cyanurus
 Sibirisk buskskvätta|Saxicola maurus
@@ -532,11 +532,11 @@ Alpjärnsparv|Prunella collaris
 Sibirisk järnsparv|Prunella montanella
 Citronärla|Motacilla citreola
 Större piplärka|Anthus richardi
-Olivpiplärka|Anthus hodgsoni
+Sibirisk piplärka|Anthus hodgsoni
 Tundrapiplärka|Anthus gustavi
 Vattenpiplärka|Anthus spinoletta
 Citronsiska|Carduelis citrinella
-Trumpetarfink|Bucanetes githagineus
+Ökentrumpetare|Bucanetes githagineus
 Kornsparv|Emberiza calandra
 Klippsparv|Emberiza cia
 Häcksparv|Emberiza cirlus
@@ -545,7 +545,14 @@ Svarthuvad sparv|Emberiza melanocephala
 Gyllensparv|Emberiza aureola
 Sävsparv|Emberiza schoeniclus`;
 
-const BIRDS = RAW.split('\n').map(l => { const [sv, la] = l.split('|'); return { sv, la }; });
+// Inbyggd lista med svenska och europeiska arter. Den fullständiga listan (arter.txt, ~6 500 arter)
+// laddas när appen startar och ersätter den här; arter markerade med 1 visas först bland förslagen.
+let BIRDS = RAW.split('\n').map(l => { const [sv, la] = l.split('|'); return { sv, la, local: true }; });
+fetch('arter.txt').then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+ const list = t.split('\n').filter(l => l && !l.startsWith('#')).map(l => { const [sv, la, loc] = l.split('|'); return { sv, la, local: loc === '1' }; })
+  .filter(b => b.sv && /^[A-Z][a-z]+ [a-z-]+$/.test(b.la || ''));
+ if (list.length > BIRDS.length) BIRDS = list;
+}).catch(() => {});
 const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ');
 const flat = s => norm(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -585,15 +592,14 @@ function suggest(text) {
   const sv = flat(b.sv), la = flat(b.la);
   if (sv === f) return 0;
   if (sv.startsWith(f)) return 1;
-  if (sv.split(' ').some(w => w.startsWith(f))) return 2;
-  if (sv.includes(f)) return 3;
+  if (sv.includes(f)) return 2;   // ord inne i namnet, t.ex. "sångare" i lövsångare
   if (la.startsWith(f) || la.split(' ').some(w => w.startsWith(f))) return 4;
   return 9;
  };
  const seen = new Set();
  return BIRDS.map(b => ({ b, r: rank(b) })).filter(x => x.r < 9)
-  .sort((a, b) => a.r - b.r || a.b.sv.localeCompare(b.b.sv, 'sv'))
-  .filter(x => !seen.has(x.b.la) && seen.add(x.b.la)).slice(0, 15).map(x => x.b);
+  .sort((a, b) => a.r - b.r || (b.b.local - a.b.local) || a.b.sv.localeCompare(b.b.sv, 'sv'))
+  .filter(x => !seen.has(x.b.la) && seen.add(x.b.la)).slice(0, 25).map(x => x.b);
 }
 function highlight(name, text) {
  const f = flat(text), i = flat(name).indexOf(f);
@@ -631,6 +637,7 @@ function resolve(input) {
  if (!m.length) m = BIRDS.filter(b => flat(b.sv).startsWith(f) || flat(b.la).startsWith(f));
  if (!m.length) m = BIRDS.filter(b => flat(b.sv).includes(f) || flat(b.la).includes(f));
  // ta bort dubbletter av samma art (t.ex. Kråka/Gråkråka)
+ m = m.slice().sort((a, b) => (b.local - a.local) || a.sv.localeCompare(b.sv, 'sv'));
  const seen = new Set(); m = m.filter(b => !seen.has(b.la) && seen.add(b.la));
  if (m.length) return { matches: m };
  // inte i listan: tolka två ord som latinskt namn, annars engelskt namn
