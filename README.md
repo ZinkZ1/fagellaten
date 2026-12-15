@@ -1,11 +1,5 @@
 # Fågelläten
 
-## ▶ [Öppna appen: zinkz1.github.io/fagellaten](https://zinkz1.github.io/fagellaten/)
-
-Öppna länken i Safari eller Chrome på mobilen och lägg den på hemskärmen. Du behöver en egen gratis API-nyckel från [xeno-canto](https://xeno-canto.org/account), som du anger under **Nyckel** i appen.
-
----
-
 Sök fåglar på svenska och lyssna på de bästa sång- och lockinspelningarna från [xeno-canto](https://xeno-canto.org). Spara favoritläten i egna listor.
 
 - Svenska namn översätts till latin och söks med `gen:` och `sp:` i xeno-cantos API v3.
