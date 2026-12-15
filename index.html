@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fågelläten</title>
+<meta name="description" content="Sök fåglar på svenska och lyssna på de bästa sång- och lockinspelningarna från xeno-canto. Spara favoritläten i egna listor.">
+<meta name="theme-color" content="#16324f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fågelläten">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1a27);--ink:light-dark(#152230,#e8eef4);--soft:light-dark(#5a6b7c,#9fb0c1);
+ --band:#16324f;--bandink:#f3f6f9;--acc:#e46b2e;--card:light-dark(#f3f6f9,#16263a);--line:light-dark(#dde4eb,#25384f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:var(--bandink);padding:22px 0 26px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,5vw,44px);flex:1 1 auto;white-space:nowrap}
+@media(max-width:600px){nav{width:100%}nav button{flex:1;padding:8px 10px}.sub{display:none}}
+.top h1 svg{vertical-align:-4px;margin-right:6px}
+nav{display:flex;gap:6px}
+nav button,.ghost{background:transparent;border:1.5px solid #ffffff40;border-radius:999px;padding:9px 16px;min-height:44px;color:var(--bandink)}
+nav button[aria-pressed=true]{background:var(--bandink);color:var(--band);border-color:var(--bandink)}
+form.search{display:flex;gap:8px;margin-top:18px}
+form.search input{flex:1;font-size:18px;padding:14px 16px;border-radius:12px;border:0;background:#fff;color:#152230;min-height:52px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:0 20px;min-height:44px;font-weight:600}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sub{color:#c7d4e2;font-size:14px;margin:8px 0 0}
+main.wrap{padding-top:24px;padding-bottom:60px}
+.notice{background:var(--card);border-left:4px solid var(--acc);padding:14px 16px;border-radius:8px;margin-bottom:18px}
+.species{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.species h2{font-size:clamp(28px,4.5vw,40px)}
+.latin{font-style:italic;color:var(--soft);font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:18px}
+.col h3{font-size:22px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.col h3 small{font:500 13px Inter,sans-serif;color:var(--soft)}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}
+.rec.playing{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.play{width:52px;height:52px;border-radius:50%;border:0;background:var(--band);color:#fff;display:grid;place-items:center}
+.rec.playing .play{background:var(--acc)}
+.meta{font-size:14px;color:var(--soft);line-height:1.4}
+.meta b{color:var(--ink);font-weight:600}
+.q{display:inline-block;min-width:22px;text-align:center;border-radius:6px;font-weight:700;font-size:12px;padding:1px 6px;margin-right:6px;color:#fff;background:#2f7d4f}
+.q.B{background:#7a8b2f}.q.C{background:#9a7b22}
+.sono{grid-column:1/-1;height:54px;border-radius:8px;background:#fff center/100% 100% no-repeat;position:relative;overflow:hidden;cursor:pointer}
+.sono i{position:absolute;inset:0 auto 0 0;width:0;background:#e46b2e33;border-right:2px solid var(--acc)}
+.icon{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--ink)}
+.icon.on{color:var(--acc);border-color:var(--acc)}
+.more{width:100%}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choices button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px}
+.choices button i{color:var(--soft)}
+.pop{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:10}
+.pop[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;width:min(440px,100%);max-height:85vh;overflow:auto}
+.dlg h3{font-size:22px;margin-bottom:12px}
+.dlg label{display:flex;align-items:center;gap:10px;padding:8px 0;min-height:44px;border-bottom:1px solid var(--line)}
+.dlg input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.dlg input[type=text],.dlg input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row>input{flex:1 1 180px}
+.lists{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px}
+@media(max-width:720px){.lists{grid-template-columns:minmax(0,1fr)}}
+.lnav button[data-open]{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);background:var(--card);border-radius:10px;margin-bottom:6px;min-height:44px}
+.lnav button[data-open][aria-current=true]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.lnav span{color:var(--soft)}
+.lhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.lhead h2{font-size:30px;flex:1}
+.empty{color:var(--soft);padding:30px 0}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+footer{color:var(--soft);font-size:13px;padding:20px 0 40px;border-top:1px solid var(--line)}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg>Fågelläten</h1>
+   <nav>
+    <button id="tabSearch" aria-pressed="true">Sök</button>
+    <button id="tabLists" aria-pressed="false">Mina listor</button>
+    <button id="tabKey" aria-pressed="false" title="Inställningar">Nyckel</button>
+   </nav>
+  </div>
+  <form class="search" id="form" autocomplete="off">
+   <input id="q" list="birdnames" placeholder="Sök fågel, t.ex. koltrast, talltita, rödhake…" aria-label="Fågelnamn">
+   <datalist id="birdnames"></datalist>
+   <button class="btn">Sök</button>
+  </form>
+  <p class="sub">Svenska namn översätts till latin och de bästa inspelningarna (kvalitet A, sedan B) av sång och lockläte hämtas från xeno-canto. Inspelningar från Norden visas först.</p>
+ </div>
+</header>
+
+<main class="wrap">
+ <section id="viewSearch"><div id="out"></div></section>
+ <section id="viewLists" hidden></section>
+</main>
+
+<footer class="wrap">Alla inspelningar kommer från <a href="https://xeno-canto.org" target="_blank" rel="noopener">xeno-canto.org</a> och tillhör respektive inspelare under angiven Creative Commons-licens. Favoritlistorna sparas bara i den här webbläsaren. Använd Exportera för att ta med dem till en annan enhet.</footer>
+
+<div class="pop" id="pop" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+{
+/* ---------- Svenska → latinska namn ---------- */
+const RAW = `Knölsvan|Cygnus olor
+Sångsvan|Cygnus cygnus
+Mindre sångsvan|Cygnus columbianus
+Sädgås|Anser fabalis
+Bläsgås|Anser albifrons
+Fjällgås|Anser erythropus
+Grågås|Anser anser
+Kanadagås|Branta canadensis
+Vitkindad gås|Branta leucopsis
+Prutgås|Branta bernicla
+Gravand|Tadorna tadorna
+Mandarinand|Aix galericulata
+Bläsand|Mareca penelope
+Snatterand|Mareca strepera
+Kricka|Anas crecca
+Gräsand|Anas platyrhynchos
+Stjärtand|Anas acuta
+Årta|Spatula querquedula
+Skedand|Spatula clypeata
+Brunand|Aythya ferina
+Vigg|Aythya fuligula
+Bergand|Aythya marila
+Ejder|Somateria mollissima
+Praktejder|Somateria spectabilis
+Alfågel|Clangula hyemalis
+Sjöorre|Melanitta nigra
+Svärta|Melanitta fusca
+Knipa|Bucephala clangula
+Salskrake|Mergellus albellus
+Småskrake|Mergus serrator
+Storskrake|Mergus merganser
+Järpe|Tetrastes bonasia
+Dalripa|Lagopus lagopus
+Fjällripa|Lagopus muta
+Orre|Lyrurus tetrix
+Tjäder|Tetrao urogallus
+Rapphöna|Perdix perdix
+Vaktel|Coturnix coturnix
+Fasan|Phasianus colchicus
+Smålom|Gavia stellata
+Storlom|Gavia arctica
+Islom|Gavia immer
+Stormfågel|Fulmarus glacialis
+Havssula|Morus bassanus
+Storskarv|Phalacrocorax carbo
+Rördrom|Botaurus stellaris
+Ägretthäger|Ardea alba
+Gråhäger|Ardea cinerea
+Vit stork|Ciconia ciconia
+Smådopping|Tachybaptus ruficollis
+Skäggdopping|Podiceps cristatus
+Gråhakedopping|Podiceps grisegena
+Svarthakedopping|Podiceps auritus
+Svarthalsad dopping|Podiceps nigricollis
+Bivråk|Pernis apivorus
+Brun glada|Milvus migrans
+Röd glada|Milvus milvus
+Havsörn|Haliaeetus albicilla
+Brun kärrhök|Circus aeruginosus
+Blå kärrhök|Circus cyaneus
+Ängshök|Circus pygargus
+Duvhök|Accipiter gentilis
+Sparvhök|Accipiter nisus
+Ormvråk|Buteo buteo
+Fjällvråk|Buteo lagopus
+Kungsörn|Aquila chrysaetos
+Fiskgjuse|Pandion haliaetus
+Tornfalk|Falco tinnunculus
+Stenfalk|Falco columbarius
+Lärkfalk|Falco subbuteo
+Jaktfalk|Falco rusticolus
+Pilgrimsfalk|Falco peregrinus
+Vattenrall|Rallus aquaticus
+Kornknarr|Crex crex
+Småfläckig sumphöna|Porzana porzana
+Rörhöna|Gallinula chloropus
+Sothöna|Fulica atra
+Trana|Grus grus
+Strandskata|Haematopus ostralegus
+Skärfläcka|Recurvirostra avosetta
+Tofsvipa|Vanellus vanellus
+Ljungpipare|Pluvialis apricaria
+Kustpipare|Pluvialis squatarola
+Större strandpipare|Charadrius hiaticula
+Mindre strandpipare|Charadrius dubius
+Fjällpipare|Charadrius morinellus
+Småspov|Numenius phaeopus
+Storspov|Numenius arquata
+Myrspov|Limosa lapponica
+Rödspov|Limosa limosa
+Roskarl|Arenaria interpres
+Kustsnäppa|Calidris canutus
+Brushane|Calidris pugnax
+Myrsnäppa|Calidris falcinellus
+Spovsnäppa|Calidris ferruginea
+Mosnäppa|Calidris temminckii
+Sandlöpare|Calidris alba
+Kärrsnäppa|Calidris alpina
+Skärsnäppa|Calidris maritima
+Småsnäppa|Calidris minuta
+Dvärgbeckasin|Lymnocryptes minimus
+Morkulla|Scolopax rusticola
+Dubbelbeckasin|Gallinago media
+Enkelbeckasin|Gallinago gallinago
+Smalnäbbad simsnäppa|Phalaropus lobatus
+Drillsnäppa|Actitis hypoleucos
+Skogssnäppa|Tringa ochropus
+Svartsnäppa|Tringa erythropus
+Gluttsnäppa|Tringa nebularia
+Grönbena|Tringa glareola
+Rödbena|Tringa totanus
+Labb|Stercorarius parasiticus
+Kustlabb|Stercorarius parasiticus
+Fjällabb|Stercorarius longicaudus
+Storlabb|Stercorarius skua
+Tordmule|Alca torda
+Sillgrissla|Uria aalge
+Tobisgrissla|Cepphus grylle
+Lunnefågel|Fratercula arctica
+Tretåig mås|Rissa tridactyla
+Skrattmås|Chroicocephalus ridibundus
+Dvärgmås|Hydrocoloeus minutus
+Fiskmås|Larus canus
+Havstrut|Larus marinus
+Gråtrut|Larus argentatus
+Silltrut|Larus fuscus
+Småtärna|Sternula albifrons
+Skräntärna|Hydroprogne caspia
+Svarttärna|Chlidonias niger
+Kentsk tärna|Thalasseus sandvicensis
+Fisktärna|Sterna hirundo
+Silvertärna|Sterna paradisaea
+Klippduva|Columba livia
+Tamduva|Columba livia
+Skogsduva|Columba oenas
+Ringduva|Columba palumbus
+Turturduva|Streptopelia turtur
+Turkduva|Streptopelia decaocto
+Gök|Cuculus canorus
+Tornuggla|Tyto alba
+Berguv|Bubo bubo
+Fjälluggla|Bubo scandiacus
+Hökuggla|Surnia ulula
+Sparvuggla|Glaucidium passerinum
+Kattuggla|Strix aluco
+Slaguggla|Strix uralensis
+Lappuggla|Strix nebulosa
+Hornuggla|Asio otus
+Jorduggla|Asio flammeus
+Pärluggla|Aegolius funereus
+Nattskärra|Caprimulgus europaeus
+Tornseglare|Apus apus
+Kungsfiskare|Alcedo atthis
+Biätare|Merops apiaster
+Blåkråka|Coracias garrulus
+Härfågel|Upupa epops
+Göktyta|Jynx torquilla
+Gråspett|Picus canus
+Gröngöling|Picus viridis
+Spillkråka|Dryocopus martius
+Större hackspett|Dendrocopos major
+Vitryggig hackspett|Dendrocopos leucotos
+Mellanspett|Dendrocoptes medius
+Mindre hackspett|Dryobates minor
+Tretåig hackspett|Picoides tridactylus
+Sommargylling|Oriolus oriolus
+Törnskata|Lanius collurio
+Varfågel|Lanius excubitor
+Lavskrika|Perisoreus infaustus
+Nötskrika|Garrulus glandarius
+Skata|Pica pica
+Nötkråka|Nucifraga caryocatactes
+Kaja|Coloeus monedula
+Råka|Corvus frugilegus
+Kråka|Corvus cornix
+Gråkråka|Corvus cornix
+Svartkråka|Corvus corone
+Korp|Corvus corax
+Sidensvans|Bombycilla garrulus
+Svartmes|Periparus ater
+Tofsmes|Lophophanes cristatus
+Entita|Poecile palustris
+Talltita|Poecile montanus
+Lappmes|Poecile cinctus
+Blåmes|Cyanistes caeruleus
+Talgoxe|Parus major
+Pungmes|Remiz pendulinus
+Skäggmes|Panurus biarmicus
+Trädlärka|Lullula arborea
+Sånglärka|Alauda arvensis
+Tofslärka|Galerida cristata
+Berglärka|Eremophila alpestris
+Backsvala|Riparia riparia
+Ladusvala|Hirundo rustica
+Hussvala|Delichon urbicum
+Stjärtmes|Aegithalos caudatus
+Grönsångare|Phylloscopus sibilatrix
+Lövsångare|Phylloscopus trochilus
+Gransångare|Phylloscopus collybita
+Nordsångare|Phylloscopus borealis
+Lundsångare|Phylloscopus trochiloides
+Taigasångare|Phylloscopus inornatus
+Kungsfågelsångare|Phylloscopus proregulus
+Trastsångare|Acrocephalus arundinaceus
+Vattensångare|Acrocephalus paludicola
+Sävsångare|Acrocephalus schoenobaenus
+Busksångare|Acrocephalus dumetorum
+Kärrsångare|Acrocephalus palustris
+Rörsångare|Acrocephalus scirpaceus
+Härmsångare|Hippolais icterina
+Gräshoppsångare|Locustella naevia
+Flodsångare|Locustella fluviatilis
+Vassångare|Locustella luscinioides
+Svarthätta|Sylvia atricapilla
+Trädgårdssångare|Sylvia borin
+Höksångare|Curruca nisoria
+Ärtsångare|Curruca curruca
+Törnsångare|Curruca communis
+Kungsfågel|Regulus regulus
+Brandkronad kungsfågel|Regulus ignicapilla
+Gärdsmyg|Troglodytes troglodytes
+Nötväcka|Sitta europaea
+Trädkrypare|Certhia familiaris
+Trädgårdsträdkrypare|Certhia brachydactyla
+Stare|Sturnus vulgaris
+Rosenstare|Pastor roseus
+Strömstare|Cinclus cinclus
+Ringtrast|Turdus torquatus
+Koltrast|Turdus merula
+Björktrast|Turdus pilaris
+Taltrast|Turdus philomelos
+Rödvingetrast|Turdus iliacus
+Dubbeltrast|Turdus viscivorus
+Grå flugsnappare|Muscicapa striata
+Rödhake|Erithacus rubecula
+Näktergal|Luscinia luscinia
+Sydnäktergal|Luscinia megarhynchos
+Blåhake|Luscinia svecica
+Mindre flugsnappare|Ficedula parva
+Halsbandsflugsnappare|Ficedula albicollis
+Svartvit flugsnappare|Ficedula hypoleuca
+Svart rödstjärt|Phoenicurus ochruros
+Rödstjärt|Phoenicurus phoenicurus
+Buskskvätta|Saxicola rubetra
+Svarthakad buskskvätta|Saxicola rubicola
+Stenskvätta|Oenanthe oenanthe
+Järnsparv|Prunella modularis
+Gråsparv|Passer domesticus
+Pilfink|Passer montanus
+Gulärla|Motacilla flava
+Forsärla|Motacilla cinerea
+Sädesärla|Motacilla alba
+Fältpiplärka|Anthus campestris
+Ängspiplärka|Anthus pratensis
+Trädpiplärka|Anthus trivialis
+Rödstrupig piplärka|Anthus cervinus
+Skärpiplärka|Anthus petrosus
+Bofink|Fringilla coelebs
+Bergfink|Fringilla montifringilla
+Stenknäck|Coccothraustes coccothraustes
+Rosenfink|Carpodacus erythrinus
+Tallbit|Pinicola enucleator
+Domherre|Pyrrhula pyrrhula
+Grönfink|Chloris chloris
+Vinterhämpling|Linaria flavirostris
+Hämpling|Linaria cannabina
+Gråsiska|Acanthis flammea
+Snösiska|Acanthis hornemanni
+Bändelkorsnäbb|Loxia leucoptera
+Mindre korsnäbb|Loxia curvirostra
+Större korsnäbb|Loxia pytyopsittacus
+Steglits|Carduelis carduelis
+Gulhämpling|Serinus serinus
+Grönsiska|Spinus spinus
+Lappsparv|Calcarius lapponicus
+Snösparv|Plectrophenax nivalis
+Gulsparv|Emberiza citrinella
+Ortolansparv|Emberiza hortulana
+Videsparv|Emberiza rustica
+Dvärgsparv|Emberiza pusilla
+Sävsparv|Emberiza schoeniclus`;
+
+const BIRDS = RAW.split('\n').map(l => { const [sv, la] = l.split('|'); return { sv, la }; });
+const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ');
+const flat = s => norm(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+/* ---------- Hjälpare ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+ get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+ set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const ICON = {
+ play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+ pause: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+ heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.5 4.5 7 4.5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3.5 0 6 3.5 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+ heartOn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.5 4.5 7 4.5c2 0 3.5 1 5 3 1.5-2 3-3 5-3 3.5 0 6 3.5 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg>',
+ x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ up: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 15 6-6 6 6"/></svg>',
+ song: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+ call: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>'
+};
+
+/* ---------- Namnuppslag ---------- */
+$('birdnames').innerHTML = BIRDS.map(b => `<option value="${esc(b.sv)}">${esc(b.la)}</option>`).join('');
+
+function resolve(input) {
+ const n = norm(input), f = flat(input);
+ if (!n) return { matches: [] };
+ let m = BIRDS.filter(b => norm(b.sv) === n || norm(b.la) === n);
+ if (!m.length) m = BIRDS.filter(b => flat(b.sv) === f);
+ if (!m.length) m = BIRDS.filter(b => flat(b.sv).startsWith(f) || flat(b.la).startsWith(f));
+ if (!m.length) m = BIRDS.filter(b => flat(b.sv).includes(f) || flat(b.la).includes(f));
+ // ta bort dubbletter av samma art (t.ex. Kråka/Gråkråka)
+ const seen = new Set(); m = m.filter(b => !seen.has(b.la) && seen.add(b.la));
+ if (m.length) return { matches: m };
+ // inte i listan: tolka två ord som latinskt namn, annars engelskt namn
+ const parts = n.split(' ');
+ if (parts.length === 2 && /^[a-z]+$/.test(parts[0]) && /^[a-z-]+$/.test(parts[1]))
+  return { matches: [{ sv: '', la: parts[0][0].toUpperCase() + parts[0].slice(1) + ' ' + parts[1] }] };
+ return { matches: [], en: input.trim() };
+}
+
+/* ---------- xeno-canto ---------- */
+const API = 'https://xeno-canto.org/api/3/recordings';
+const NORDIC = new Set(['Norway', 'Finland', 'Denmark', 'Estonia', 'Latvia', 'Lithuania', 'Iceland']);
+const EUROPE = new Set(['United Kingdom','Ireland','Netherlands','Belgium','Germany','Poland','France','Switzerland','Austria','Czech Republic','Czechia','Slovakia','Hungary','Spain','Portugal','Italy','Slovenia','Croatia','Romania','Bulgaria','Greece','Belarus','Ukraine','Russian Federation','Luxembourg','Serbia','Bosnia Herzegovina','Montenegro','North Macedonia','Albania','Moldova']);
+const cache = new Map();
+
+async function xc(query) {
+ const key = store.get('xc-key', '');
+ if (!key) throw new Error('NOKEY');
+ const url = `${API}?query=${encodeURIComponent(query)}&per_page=100&key=${encodeURIComponent(key)}`;
+ if (cache.has(url)) return cache.get(url);
+ let res;
+ try { res = await fetch(url); } catch { throw new Error('NET'); }
+ const data = await res.json().catch(() => ({}));
+ if (!res.ok) throw new Error(res.status === 401 ? 'BADKEY' : (data.message || 'HTTP ' + res.status));
+ cache.set(url, data.recordings || []);
+ return data.recordings || [];
+}
+
+const secs = l => { const p = String(l || '0').split(':').map(Number); return p.reduce((a, b) => a * 60 + b, 0); };
+function score(r) {
+ let s = { A: 50, B: 30, C: 10 }[r.q] || 0;
+ if (r.cnt === 'Sweden') s += 30; else if (NORDIC.has(r.cnt)) s += 22; else if (EUROPE.has(r.cnt)) s += 12;
+ s -= Math.min((r.also || []).filter(Boolean).length, 5) * 4;   // färre bakgrundsarter = renare inspelning
+ const len = secs(r.length); if (len >= 6 && len <= 150) s += 8; else if (len > 600) s -= 6;
+ if (r.status && r.status !== 'identified') s -= 40;
+ return s;
+}
+
+async function best(gen, sp, type) {
+ const isType = r => {
+  const t = (r.type || '').toLowerCase();
+  return type === 'song' ? /\bsong\b/.test(t) : /\bcall\b/.test(t) && !/\bsong\b/.test(t);
+ };
+ const exact = r => r.gen?.toLowerCase() === gen.toLowerCase() && r.sp?.toLowerCase() === sp.toLowerCase();
+ let all = [];
+ for (const q of ['A', 'B']) {
+  const rs = await xc(`gen:${gen} sp:${sp} type:"${type}" q:${q}`);
+  all = all.concat(rs.filter(r => exact(r) && isType(r)));
+  if (all.length >= 8) break;
+ }
+ const seen = new Set();
+ return all.filter(r => !seen.has(r.id) && seen.add(r.id)).sort((a, b) => score(b) - score(a)).slice(0, 20);
+}
+
+// Om släktnamnet bytts (taxonomin ändras) – leta upp arten via artepitetet
+async function fixGenus(gen, sp) {
+ const rs = await xc(`sp:${sp} area:europe`);
+ const count = {};
+ rs.filter(r => r.sp?.toLowerCase() === sp.toLowerCase()).forEach(r => count[r.gen] = (count[r.gen] || 0) + 1);
+ const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+ return top && top[0] !== gen ? top[0] : null;
+}
+
+/* ---------- Uppspelning ---------- */
+const audio = $('audio');
+let current = null;   // { rec, el }
+let queue = null;     // { items, i }
+
+function recCard(r, opts = {}) {
+ const sono = r.sono?.small ? (r.sono.small.startsWith('//') ? 'https:' + r.sono.small : r.sono.small) : '';
+ const fav = inAnyList(r.id);
+ const place = [r.loc, r.cnt].filter(Boolean).join(', ');
+ return `<div class="rec" data-id="${esc(r.id)}">
+  <button class="play" data-act="play" aria-label="Spela">${ICON.play}</button>
+  <div class="meta">
+   ${opts.showName ? `<b>${esc(r.sv || r.en)}</b> <i>${esc(r.gen + ' ' + r.sp)}</i><br>` : ''}
+   <span class="q ${esc(r.q)}">${esc(r.q || '–')}</span><b>${esc(sweType(r.type))}</b> · ${esc(r.length)}<br>
+   ${esc(place)}<br>
+   <a href="https://xeno-canto.org/${esc(r.id)}" target="_blank" rel="noopener">XC${esc(r.id)}</a> · ${esc(r.rec)}${r.lic ? ` · <a href="${esc(r.lic)}" target="_blank" rel="noopener">licens</a>` : ''}
+  </div>
+  <div class="row" style="margin:0">${opts.listActions || `<button class="icon ${fav ? 'on' : ''}" data-act="fav" aria-label="Lägg i lista">${fav ? ICON.heartOn : ICON.heart}</button>`}</div>
+  ${sono ? `<div class="sono" data-act="seek" style="background-image:url('${esc(sono)}')"><i></i></div>` : ''}
+ </div>`;
+}
+
+const TYPES = { 'song':'sång','call':'lockläte','flight call':'flyktläte','alarm call':'varningsläte','dawn song':'gryningssång','flight song':'spelflyktssång','subsong':'kvittersång','begging call':'tiggläte','drumming':'trumning','duet':'duett','female song':'honans sång','nocturnal flight call':'nattligt flyktläte','territorial call':'revirläte','courtship song':'parningssång','imitation':'härmning' };
+const sweType = t => String(t || '').split(',').map(x => TYPES[x.trim().toLowerCase()] || x.trim()).join(', ');
+const recIndex = new Map();
+function remember(list) { list.forEach(r => recIndex.set(String(r.id), r)); }
+
+function play(r, el) {
+ if (current && current.rec.id === r.id && !audio.paused) { audio.pause(); return; }
+ if (!current || current.rec.id !== r.id) {
+  audio.src = r.file && r.file.startsWith('//') ? 'https:' + r.file : (r.file || `https://xeno-canto.org/${r.id}/download`);
+ }
+ current = { rec: r, el };
+ audio.play().catch(() => {});
+}
+function paint() {
+ document.querySelectorAll('.rec').forEach(el => {
+  const on = current && el.dataset.id === String(current.rec.id) && !audio.paused;
+  el.classList.toggle('playing', !!on);
+  el.querySelector('.play').innerHTML = on ? ICON.pause : ICON.play;
+ });
+}
+audio.addEventListener('play', paint);
+audio.addEventListener('pause', paint);
+audio.addEventListener('timeupdate', () => {
+ if (!current) return;
+ const pct = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
+ document.querySelectorAll(`.rec[data-id="${CSS.escape(String(current.rec.id))}"] .sono i`).forEach(i => i.style.width = pct + '%');
+});
+audio.addEventListener('ended', () => {
+ paint();
+ if (queue && ++queue.i < queue.items.length) {
+  const r = queue.items[queue.i];
+  play(r, document.querySelector(`.rec[data-id="${CSS.escape(String(r.id))}"]`));
+ } else queue = null;
+});
+
+document.addEventListener('click', e => {
+ const b = e.target.closest('[data-act]'); if (!b) return;
+ const card = b.closest('.rec'); const r = card && recIndex.get(card.dataset.id);
+ const act = b.dataset.act;
+ if (act === 'play' && r) { queue = null; play(r, card); }
+ if (act === 'seek' && r) {
+  if (!current || current.rec.id !== r.id) { play(r, card); return; }
+  const box = b.getBoundingClientRect();
+  if (audio.duration) audio.currentTime = (e.clientX - box.left) / box.width * audio.duration;
+ }
+ if (act === 'fav' && r) openFav(r);
+});
+
+/* ---------- Sökning ---------- */
+const out = $('out');
+let shown = null;
+
+$('form').addEventListener('submit', e => { e.preventDefault(); search($('q').value); });
+
+async function search(text) {
+ show('search');
+ const res = resolve(text);
+ if (!res.matches.length && !res.en) { out.innerHTML = ''; return; }
+ if (res.matches.length > 1) {
+  out.innerHTML = `<p>Flera fåglar matchar <b>${esc(text)}</b>. Välj en:</p><div class="choices">${
+   res.matches.slice(0, 30).map(b => `<button data-la="${esc(b.la)}" data-sv="${esc(b.sv)}">${esc(b.sv)} <i>${esc(b.la)}</i></button>`).join('')}</div>`;
+  out.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => load(btn.dataset.sv, btn.dataset.la));
+  return;
+ }
+ if (res.en) {
+  out.innerHTML = `<p><span class="spin"></span>Hittar inte <b>${esc(text)}</b> bland svenska namn – provar som engelskt namn…</p>`;
+  try {
+   const rs = await xc(`en:"${res.en}" q:A`);
+   const r = rs[0];
+   if (!r) { out.innerHTML = `<div class="notice">Ingen fågel hittades för <b>${esc(text)}</b>. Prova ett annat namn eller det latinska namnet.</div>`; return; }
+   return load('', r.gen + ' ' + r.sp, r.en);
+  } catch (err) { return fail(err); }
+ }
+ load(res.matches[0].sv, res.matches[0].la);
+}
+
+async function load(sv, la, en) {
+ let [gen, sp] = la.split(' ');
+ out.innerHTML = `<div class="species"><h2>${esc(sv || en || la)}</h2><span class="latin">${esc(la)}</span></div>
+  <p><span class="spin"></span>Hämtar de bästa inspelningarna…</p>`;
+ try {
+  let [song, call] = await Promise.all([best(gen, sp, 'song'), best(gen, sp, 'call')]);
+  if (!song.length && !call.length) {
+   const g = await fixGenus(gen, sp);
+   if (g) { gen = g; [song, call] = await Promise.all([best(gen, sp, 'song'), best(gen, sp, 'call')]); }
+  }
+  const name = sv || en || la;
+  [...song, ...call].forEach(r => r.sv = name);
+  remember(song); remember(call);
+  shown = { sv, la: gen + ' ' + sp, en: song[0]?.en || call[0]?.en || en || '', song, call };
+  renderResults();
+ } catch (err) { fail(err); }
+}
+
+function renderResults() {
+ if (!shown) return;
+ const { sv, la, en, song, call } = shown;
+ const col = (title, icon, list, key) => `<div class="col"><h3>${icon}${title} <small>${list.length ? list.length + ' st' : ''}</small></h3>
+  ${list.length ? list.slice(0, 5).map(r => recCard(r)).join('') : '<p class="empty">Inga inspelningar med kvalitet A eller B hittades.</p>'}
+  ${list.length > 5 ? `<div class="hiddenmore" hidden>${list.slice(5).map(r => recCard(r)).join('')}</div><button class="btn sec more" data-more="${key}">Visa fler (${list.length - 5})</button>` : ''}
+ </div>`;
+ out.innerHTML = `<div class="species"><h2>${esc(sv || en || la)}</h2><span class="latin">${esc(la)}</span>${sv && en ? `<span class="latin" style="font-style:normal">${esc(en)}</span>` : ''}</div>
+  <div class="cols">${col('Sång', ICON.song, song, 'song')}${col('Lockläte', ICON.call, call, 'call')}</div>`;
+ out.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { b.previousElementSibling.hidden = false; b.remove(); });
+ paint();
+}
+
+function fail(err) {
+ const m = err.message;
+ out.innerHTML = m === 'NOKEY' || m === 'BADKEY'
+  ? `<div class="notice">${m === 'BADKEY' ? 'API-nyckeln godtogs inte av xeno-canto.' : 'Du behöver en API-nyckel från xeno-canto (gratis).'} <button class="btn" id="goKey" style="margin-left:8px">Ange nyckel</button></div>`
+  : m === 'NET'
+  ? `<div class="notice">Kunde inte nå xeno-canto. Kontrollera internetanslutningen och försök igen.</div>`
+  : `<div class="notice">Fel från xeno-canto: ${esc(m)}</div>`;
+ const g = $('goKey'); if (g) g.onclick = openKey;
+}
+
+/* ---------- Favoritlistor ---------- */
+let lists = store.get('xc-lists', null);
+if (!Array.isArray(lists)) lists = [{ id: 'l' + Date.now(), name: 'Favoriter', items: [] }];
+let activeList = lists[0]?.id;
+const save = () => store.set('xc-lists', lists);
+const slim = r => ({ id: String(r.id), gen: r.gen, sp: r.sp, en: r.en, sv: r.sv, type: r.type, q: r.q, length: r.length,
+ cnt: r.cnt, loc: r.loc, rec: r.rec, lic: r.lic, file: r.file, sono: { small: r.sono?.small || '' }, added: Date.now() });
+function inAnyList(id) { return lists.some(l => l.items.some(i => i.id === String(id))); }
+lists.forEach(l => remember(l.items));
+
+const pop = $('pop'), dlg = $('dlg');
+function openPop(html) { dlg.innerHTML = html; pop.hidden = false; dlg.querySelector('input,button')?.focus(); }
+function closePop() { pop.hidden = true; }
+pop.addEventListener('click', e => { if (e.target === pop) closePop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) closePop(); });
+
+function openFav(r) {
+ const draw = () => {
+  openPop(`<h3>Spara ${esc(r.sv || r.en)} – ${esc(sweType(r.type))}</h3>
+   ${lists.map(l => `<label><input type="checkbox" data-l="${esc(l.id)}" ${l.items.some(i => i.id === String(r.id)) ? 'checked' : ''}> ${esc(l.name)} <span style="color:var(--soft);margin-left:auto">${l.items.length}</span></label>`).join('')}
+   <form class="row" id="newL"><input type="text" id="newName" placeholder="Ny lista, t.ex. Skogens fåglar"><button class="btn">Skapa</button></form>
+   <div class="row"><button class="btn sec" id="done" style="margin-left:auto">Klar</button></div>`);
+  dlg.querySelectorAll('[data-l]').forEach(cb => cb.onchange = () => {
+   const l = lists.find(x => x.id === cb.dataset.l);
+   if (cb.checked) l.items.push(slim(r)); else l.items = l.items.filter(i => i.id !== String(r.id));
+   save();
+  });
+  $('newL').onsubmit = e => {
+   e.preventDefault(); const name = $('newName').value.trim(); if (!name) return;
+   lists.push({ id: 'l' + Date.now(), name, items: [slim(r)] }); save(); draw();
+  };
+  $('done').onclick = () => { closePop(); renderResults(); if (!$('viewLists').hidden) renderLists(); };
+ };
+ draw();
+}
+
+function renderLists() {
+ const v = $('viewLists');
+ if (!lists.find(l => l.id === activeList)) activeList = lists[0]?.id;
+ const l = lists.find(x => x.id === activeList);
+ v.innerHTML = `<div class="lists">
+  <div class="lnav">
+   ${lists.map(x => `<button data-open="${esc(x.id)}" aria-current="${x.id === activeList}">${esc(x.name)} <span>${x.items.length}</span></button>`).join('')}
+   <form class="row" id="addL" style="margin-top:4px"><input type="text" id="addName" placeholder="Ny lista" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card)"><button class="btn">Lägg till</button></form>
+   <div class="row"><button class="btn sec" id="exp">Exportera</button><label class="btn sec" style="display:grid;place-items:center;cursor:pointer">Importera<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+  </div>
+  <div>${l ? `
+   <div class="lhead"><h2>${esc(l.name)}</h2>
+    ${l.items.length ? '<button class="btn" id="playAll">Spela alla</button>' : ''}
+    <button class="btn sec" id="ren">Byt namn</button><button class="btn sec" id="del">Ta bort</button></div>
+   ${l.items.length ? l.items.map((r, i) => recCard(r, { showName: true, listActions:
+     `<button class="icon" data-up="${i}" aria-label="Flytta upp" ${i ? '' : 'disabled'}>${ICON.up}</button><button class="icon" data-rm="${i}" aria-label="Ta bort ur listan">${ICON.x}</button>` })).join('')
+    : '<p class="empty">Listan är tom. Sök efter en fågel och tryck på hjärtat för att spara ett läte här.</p>'}`
+  : '<p class="empty">Du har inga listor ännu. Skapa en till vänster.</p>'}</div></div>`;
+
+ v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { activeList = b.dataset.open; renderLists(); });
+ $('addL').onsubmit = e => { e.preventDefault(); const n = $('addName').value.trim(); if (!n) return;
+  const nl = { id: 'l' + Date.now(), name: n, items: [] }; lists.push(nl); activeList = nl.id; save(); renderLists(); };
+ $('exp').onclick = exportLists;
+ $('imp').onchange = e => importLists(e.target.files[0]);
+ if (!l) return;
+ v.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { l.items.splice(+b.dataset.rm, 1); save(); renderLists(); });
+ v.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [l.items[i - 1], l.items[i]] = [l.items[i], l.items[i - 1]]; save(); renderLists(); });
+ const pa = $('playAll'); if (pa) pa.onclick = () => { queue = { items: l.items, i: 0 }; play(l.items[0], null); };
+ $('ren').onclick = () => {
+  openPop(`<h3>Byt namn på listan</h3><form id="rf"><input type="text" id="rn" value="${esc(l.name)}"><div class="row"><button class="btn">Spara</button><button type="button" class="btn sec" id="cx">Avbryt</button></div></form>`);
+  $('cx').onclick = closePop;
+  $('rf').onsubmit = e => { e.preventDefault(); const n = $('rn').value.trim(); if (n) { l.name = n; save(); } closePop(); renderLists(); };
+ };
+ $('del').onclick = () => {
+  openPop(`<h3>Ta bort ”${esc(l.name)}”?</h3><p>Listan och dess ${l.items.length} läten tas bort. Själva inspelningarna finns kvar på xeno-canto.</p><div class="row"><button class="btn" id="yes">Ta bort</button><button class="btn sec" id="no">Avbryt</button></div>`);
+  $('no').onclick = closePop;
+  $('yes').onclick = () => { lists = lists.filter(x => x.id !== l.id); save(); closePop(); renderLists(); };
+ };
+ paint();
+}
+
+function exportLists() {
+ const blob = new Blob([JSON.stringify({ app: 'fagellaten', version: 1, lists }, null, 2)], { type: 'application/json' });
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(blob); a.download = 'fagellaten-listor.json'; a.click();
+ setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importLists(file) {
+ if (!file) return;
+ file.text().then(t => {
+  const d = JSON.parse(t);
+  const inc = Array.isArray(d) ? d : d.lists;
+  if (!Array.isArray(inc)) throw 0;
+  inc.forEach(x => {
+   if (!x || !Array.isArray(x.items)) return;
+   const items = x.items.filter(i => i && i.id).map(i => ({ ...i, id: String(i.id) }));
+   lists.push({ id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), name: String(x.name || 'Importerad lista'), items });
+   remember(items);
+  });
+  save(); renderLists();
+ }).catch(() => {
+  openPop(`<h3>Kunde inte importera</h3><p>Filen verkar inte vara en export från Fågelläten.</p><div class="row"><button class="btn" id="ok">OK</button></div>`);
+  $('ok').onclick = closePop;
+ });
+}
+
+/* ---------- API-nyckel ---------- */
+function openKey() {
+ openPop(`<h3>API-nyckel för xeno-canto</h3>
+  <p>xeno-canto kräver en personlig nyckel. Den är gratis:</p>
+  <ol><li>Skapa ett konto på <a href="https://xeno-canto.org/auth/register" target="_blank" rel="noopener">xeno-canto.org</a> och bekräfta e-postadressen.</li>
+  <li>Kopiera nyckeln från din <a href="https://xeno-canto.org/account" target="_blank" rel="noopener">kontosida</a>.</li></ol>
+  <form id="kf"><input type="password" id="kv" placeholder="Klistra in nyckeln" value="${esc(store.get('xc-key', ''))}">
+  <div class="row"><button class="btn">Spara</button><button type="button" class="btn sec" id="kc">Avbryt</button></div></form>
+  <p style="font-size:13px;color:var(--soft)">Nyckeln sparas bara i den här webbläsaren.</p>`);
+ $('kc').onclick = closePop;
+ $('kf').onsubmit = e => { e.preventDefault(); store.set('xc-key', $('kv').value.trim()); cache.clear(); closePop(); if ($('q').value) search($('q').value); };
+}
+
+/* ---------- Flikar ---------- */
+function show(which) {
+ $('viewSearch').hidden = which !== 'search';
+ $('viewLists').hidden = which !== 'lists';
+ $('tabSearch').setAttribute('aria-pressed', which === 'search');
+ $('tabLists').setAttribute('aria-pressed', which === 'lists');
+ if (which === 'lists') renderLists(); else renderResults();
+}
+$('tabSearch').onclick = () => show('search');
+$('tabLists').onclick = () => show('lists');
+$('tabKey').onclick = openKey;
+
+if (!store.get('xc-key', '')) {
+ out.innerHTML = `<div class="notice">Välkommen! För att hämta läten behöver appen en gratis API-nyckel från xeno-canto. <button class="btn" id="goKey" style="margin-left:8px">Ange nyckel</button></div>`;
+ $('goKey').onclick = openKey;
+} else out.innerHTML = '<p class="empty">Skriv ett svenskt fågelnamn ovan. Förslag visas medan du skriver.</p>';
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
