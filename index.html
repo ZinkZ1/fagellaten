@@ -989,7 +989,7 @@ function exportLists(onlyId) {
 function openImport() {
  openPop(`<h3>Importera listor</h3>
   <p>Välj en sparad fil, eller klistra in en kopia du sparat som text.</p>
-  <div class="row"><label class="btn" style="display:grid;place-items:center;cursor:pointer">Välj fil<input type="file" id="imFile" hidden></label></div>
+  <div class="row"><label class="btn" style="display:grid;place-items:center;cursor:pointer;padding:0 24px">Välj fil<input type="file" id="imFile" hidden></label></div>
   <p style="margin:16px 0 6px">Eller klistra in texten här:</p>
   <textarea id="imText" rows="5" style="width:100%;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)" placeholder='{"app":"fagellaten", …}'></textarea>
   <p id="imMsg" role="status"></p>
@@ -999,23 +999,42 @@ function openImport() {
  $('imGo').onclick = () => importText($('imText').value);
 }
 
-// Lägger till importerade listor. Finns redan en lista med samma namn läggs bara nya läten till i den.
+// Läser en kopia. Innehåller den flera listor får man välja vilka som ska importeras.
 function importText(t) {
  let inc;
  try { const d = JSON.parse(String(t).trim()); inc = Array.isArray(d) ? d : d.lists; if (!Array.isArray(inc)) throw 0; }
  catch { $('imMsg').innerHTML = '<b style="color:#c0392b">Det gick inte att läsa.</b> Kontrollera att det är en kopia från Fågelläten och att hela texten kom med.'; return; }
+ inc = inc.filter(x => x && Array.isArray(x.items));
+ if (!inc.length) { $('imMsg').innerHTML = '<b style="color:#c0392b">Kopian innehåller inga listor.</b>'; return; }
+ if (inc.length === 1) { addLists(inc); return; }
+ $('imMsg').innerHTML = `<b>Kopian innehåller ${inc.length} listor. Välj vilka du vill importera:</b>
+  <span style="display:block;margin-top:6px">${inc.map((x, i) => {
+   const name = String(x.name || 'Importerad lista'), exists = lists.some(l => l.name === name);
+   return `<label><input type="checkbox" data-pick="${i}"> ${esc(name)} <span style="color:var(--soft);margin-left:auto">${x.items.length} ${x.items.length === 1 ? 'läte' : 'läten'}${exists ? ' · finns redan' : ''}</span></label>`;
+  }).join('')}</span>
+  <span class="row"><button class="btn" id="imPick">Importera valda</button><button class="btn sec" id="imAll">Välj alla</button></span>`;
+ $('imMsg').scrollIntoView({ block: 'start', behavior: 'smooth' });
+ $('imAll').onclick = () => $('imMsg').querySelectorAll('[data-pick]').forEach(c => c.checked = true);
+ $('imPick').onclick = () => {
+  const chosen = [...$('imMsg').querySelectorAll('[data-pick]:checked')].map(c => inc[+c.dataset.pick]);
+  if (!chosen.length) { $('imPick').textContent = 'Välj minst en lista'; return; }
+  addLists(chosen);
+ };
+}
+
+// Lägger till listor. Finns redan en lista med samma namn läggs bara nya läten till i den.
+function addLists(inc) {
  let nl = 0, ni = 0;
  inc.forEach(x => {
-  if (!x || !Array.isArray(x.items)) return;
   const items = x.items.filter(i => i && i.id).map(i => ({ ...i, id: String(i.id) }));
   const name = String(x.name || 'Importerad lista');
   const same = lists.find(l => l.name === name);
   if (same) { const add = items.filter(i => !same.items.some(j => j.id === i.id)); same.items.push(...add); ni += add.length; }
-  else { lists.push({ id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), name, items }); nl++; ni += items.length; }
+  else { const nlist = { id: 'l' + Date.now() + Math.random().toString(36).slice(2, 6), name, items }; lists.push(nlist); activeList = nlist.id; nl++; ni += items.length; }
   remember(items);
  });
  save(); renderLists();
- $('imMsg').innerHTML = nl || ni ? `<b style="color:#2f7d4f">Klart!</b> ${nl} nya listor och ${ni} läten importerades.` : '<b style="color:#2f7d4f">Klart!</b> Allt i kopian fanns redan i dina listor.';
+ $('imMsg').innerHTML = nl || ni ? `<b style="color:#2f7d4f">Klart!</b> ${nl} ${nl === 1 ? 'ny lista' : 'nya listor'} och ${ni} ${ni === 1 ? 'läte' : 'läten'} importerades.` : '<b style="color:#2f7d4f">Klart!</b> Allt i kopian fanns redan i dina listor.';
 }
 
 /* ---------- API-nyckel ---------- */
