@@ -6,7 +6,6 @@ Sök fåglar på svenska och lyssna på de bästa sång- och lockinspelningarna 
 - Hämtar inspelningar med kvalitet A och fyller på med B vid behov. Nordiska inspelningar och inspelningar med få bakgrundsarter visas först.
 - Favoritlistor sparas i webbläsaren och kan exporteras och importeras som JSON.
 - Kan installeras på hemskärmen (PWA).
-- **Fågellarm**: pushnotiser när utvalda arter rapporteras på Artportalen i valda områden. Se [larm/README.md](larm/README.md).
 
 Appen kräver en gratis API-nyckel från xeno-canto. Ange den under **Nyckel** i appen. Nyckeln sparas bara i din webbläsare och finns inte i den här koden.
 

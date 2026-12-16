@@ -30,7 +30,7 @@ button{cursor:pointer}
 header{background:var(--band);color:var(--bandink);padding:22px 0 26px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .top h1{font-size:clamp(30px,5vw,44px);flex:1 1 auto;white-space:nowrap}
-@media(max-width:600px){nav{width:100%}nav{gap:5px}nav button,nav a{flex:1 1 auto;padding:8px 10px;justify-content:center;white-space:nowrap;font-size:15px}.sub{display:none}}
+@media(max-width:600px){nav{width:100%}nav button{flex:1;padding:8px 10px}.sub{display:none}}
 .top h1 svg{vertical-align:-4px;margin-right:6px}
 nav{display:flex;gap:6px}
 nav button,.ghost{background:transparent;border:1.5px solid #ffffff40;border-radius:999px;padding:9px 16px;min-height:44px;color:var(--bandink)}
@@ -108,7 +108,6 @@ a{color:inherit}
     <button id="tabSearch" aria-pressed="true">Sök</button>
     <button id="tabLists" aria-pressed="false">Mina listor</button>
     <button id="tabKey" aria-pressed="false" title="Inställningar">Nyckel</button>
-    <a class="ghost" href="larm.html" title="Notiser från Artportalen" style="display:inline-flex;align-items:center;text-decoration:none">Larm</a>
    </nav>
   </div>
   <form class="search" id="form" autocomplete="off">
