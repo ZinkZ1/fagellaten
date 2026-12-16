@@ -1,0 +1,1397 @@
+{
+ "lan": {
+  "typ": "County",
+  "omraden": [
+   {
+    "id": "1",
+    "namn": "Stockholm"
+   },
+   {
+    "id": "3",
+    "namn": "Uppsala"
+   },
+   {
+    "id": "4",
+    "namn": "Södermanland"
+   },
+   {
+    "id": "5",
+    "namn": "Östergötland"
+   },
+   {
+    "id": "6",
+    "namn": "Jönköping"
+   },
+   {
+    "id": "7",
+    "namn": "Kronoberg"
+   },
+   {
+    "id": "8",
+    "namn": "Kalmar"
+   },
+   {
+    "id": "9",
+    "namn": "Gotland"
+   },
+   {
+    "id": "10",
+    "namn": "Blekinge"
+   },
+   {
+    "id": "12",
+    "namn": "Skåne"
+   },
+   {
+    "id": "13",
+    "namn": "Halland"
+   },
+   {
+    "id": "14",
+    "namn": "Västra Götaland"
+   },
+   {
+    "id": "17",
+    "namn": "Värmland"
+   },
+   {
+    "id": "18",
+    "namn": "Örebro"
+   },
+   {
+    "id": "19",
+    "namn": "Västmanland"
+   },
+   {
+    "id": "20",
+    "namn": "Dalarna"
+   },
+   {
+    "id": "21",
+    "namn": "Gävleborg"
+   },
+   {
+    "id": "22",
+    "namn": "Västernorrland"
+   },
+   {
+    "id": "23",
+    "namn": "Jämtland"
+   },
+   {
+    "id": "24",
+    "namn": "Västerbotten"
+   },
+   {
+    "id": "25",
+    "namn": "Norrbotten"
+   }
+  ]
+ },
+ "landskap": {
+  "typ": "Province",
+  "omraden": [
+   {
+    "id": "1",
+    "namn": "Skåne"
+   },
+   {
+    "id": "2",
+    "namn": "Blekinge"
+   },
+   {
+    "id": "3",
+    "namn": "Småland"
+   },
+   {
+    "id": "4",
+    "namn": "Öland"
+   },
+   {
+    "id": "5",
+    "namn": "Gotland"
+   },
+   {
+    "id": "6",
+    "namn": "Halland"
+   },
+   {
+    "id": "7",
+    "namn": "Bohuslän"
+   },
+   {
+    "id": "8",
+    "namn": "Dalsland"
+   },
+   {
+    "id": "9",
+    "namn": "Västergötland"
+   },
+   {
+    "id": "10",
+    "namn": "Närke"
+   },
+   {
+    "id": "11",
+    "namn": "Östergötland"
+   },
+   {
+    "id": "12",
+    "namn": "Södermanland"
+   },
+   {
+    "id": "13",
+    "namn": "Uppland"
+   },
+   {
+    "id": "14",
+    "namn": "Västmanland"
+   },
+   {
+    "id": "15",
+    "namn": "Värmland"
+   },
+   {
+    "id": "16",
+    "namn": "Dalarna"
+   },
+   {
+    "id": "17",
+    "namn": "Gästrikland"
+   },
+   {
+    "id": "18",
+    "namn": "Hälsingland"
+   },
+   {
+    "id": "19",
+    "namn": "Medelpad"
+   },
+   {
+    "id": "20",
+    "namn": "Ångermanland"
+   },
+   {
+    "id": "21",
+    "namn": "Västerbotten"
+   },
+   {
+    "id": "22",
+    "namn": "Norrbotten"
+   },
+   {
+    "id": "23",
+    "namn": "Härjedalen"
+   },
+   {
+    "id": "24",
+    "namn": "Jämtland"
+   },
+   {
+    "id": "25",
+    "namn": "Åsele lappmark"
+   },
+   {
+    "id": "26",
+    "namn": "Lycksele lappmark"
+   },
+   {
+    "id": "27",
+    "namn": "Pite lappmark"
+   },
+   {
+    "id": "28",
+    "namn": "Lule lappmark"
+   },
+   {
+    "id": "29",
+    "namn": "Torne lappmark"
+   },
+   {
+    "id": "30",
+    "namn": "Bottenviken"
+   },
+   {
+    "id": "31",
+    "namn": "Bottenhavet"
+   },
+   {
+    "id": "32",
+    "namn": "Östersjön"
+   },
+   {
+    "id": "33",
+    "namn": "Kattegatt"
+   },
+   {
+    "id": "34",
+    "namn": "Skagerrak"
+   }
+  ]
+ },
+ "kommun": {
+  "typ": "Municipality",
+  "omraden": [
+   {
+    "id": "114",
+    "namn": "Upplands Väsby"
+   },
+   {
+    "id": "115",
+    "namn": "Vallentuna"
+   },
+   {
+    "id": "117",
+    "namn": "Österåker"
+   },
+   {
+    "id": "120",
+    "namn": "Värmdö"
+   },
+   {
+    "id": "123",
+    "namn": "Järfälla"
+   },
+   {
+    "id": "125",
+    "namn": "Ekerö"
+   },
+   {
+    "id": "126",
+    "namn": "Huddinge"
+   },
+   {
+    "id": "127",
+    "namn": "Botkyrka"
+   },
+   {
+    "id": "128",
+    "namn": "Salem"
+   },
+   {
+    "id": "136",
+    "namn": "Haninge"
+   },
+   {
+    "id": "138",
+    "namn": "Tyresö"
+   },
+   {
+    "id": "139",
+    "namn": "Upplands-Bro"
+   },
+   {
+    "id": "140",
+    "namn": "Nykvarn"
+   },
+   {
+    "id": "160",
+    "namn": "Täby"
+   },
+   {
+    "id": "162",
+    "namn": "Danderyd"
+   },
+   {
+    "id": "163",
+    "namn": "Sollentuna"
+   },
+   {
+    "id": "180",
+    "namn": "Stockholm"
+   },
+   {
+    "id": "181",
+    "namn": "Södertälje"
+   },
+   {
+    "id": "182",
+    "namn": "Nacka"
+   },
+   {
+    "id": "183",
+    "namn": "Sundbyberg"
+   },
+   {
+    "id": "184",
+    "namn": "Solna"
+   },
+   {
+    "id": "186",
+    "namn": "Lidingö"
+   },
+   {
+    "id": "187",
+    "namn": "Vaxholm"
+   },
+   {
+    "id": "188",
+    "namn": "Norrtälje"
+   },
+   {
+    "id": "191",
+    "namn": "Sigtuna"
+   },
+   {
+    "id": "192",
+    "namn": "Nynäshamn"
+   },
+   {
+    "id": "305",
+    "namn": "Håbo"
+   },
+   {
+    "id": "319",
+    "namn": "Älvkarleby"
+   },
+   {
+    "id": "330",
+    "namn": "Knivsta"
+   },
+   {
+    "id": "331",
+    "namn": "Heby"
+   },
+   {
+    "id": "360",
+    "namn": "Tierp"
+   },
+   {
+    "id": "380",
+    "namn": "Uppsala"
+   },
+   {
+    "id": "381",
+    "namn": "Enköping"
+   },
+   {
+    "id": "382",
+    "namn": "Östhammar"
+   },
+   {
+    "id": "428",
+    "namn": "Vingåker"
+   },
+   {
+    "id": "461",
+    "namn": "Gnesta"
+   },
+   {
+    "id": "480",
+    "namn": "Nyköping"
+   },
+   {
+    "id": "481",
+    "namn": "Oxelösund"
+   },
+   {
+    "id": "482",
+    "namn": "Flen"
+   },
+   {
+    "id": "483",
+    "namn": "Katrineholm"
+   },
+   {
+    "id": "484",
+    "namn": "Eskilstuna"
+   },
+   {
+    "id": "486",
+    "namn": "Strängnäs"
+   },
+   {
+    "id": "488",
+    "namn": "Trosa"
+   },
+   {
+    "id": "509",
+    "namn": "Ödeshög"
+   },
+   {
+    "id": "512",
+    "namn": "Ydre"
+   },
+   {
+    "id": "513",
+    "namn": "Kinda"
+   },
+   {
+    "id": "560",
+    "namn": "Boxholm"
+   },
+   {
+    "id": "561",
+    "namn": "Åtvidaberg"
+   },
+   {
+    "id": "562",
+    "namn": "Finspång"
+   },
+   {
+    "id": "563",
+    "namn": "Valdemarsvik"
+   },
+   {
+    "id": "580",
+    "namn": "Linköping"
+   },
+   {
+    "id": "581",
+    "namn": "Norrköping"
+   },
+   {
+    "id": "582",
+    "namn": "Söderköping"
+   },
+   {
+    "id": "583",
+    "namn": "Motala"
+   },
+   {
+    "id": "584",
+    "namn": "Vadstena"
+   },
+   {
+    "id": "586",
+    "namn": "Mjölby"
+   },
+   {
+    "id": "604",
+    "namn": "Aneby"
+   },
+   {
+    "id": "617",
+    "namn": "Gnosjö"
+   },
+   {
+    "id": "642",
+    "namn": "Mullsjö"
+   },
+   {
+    "id": "643",
+    "namn": "Habo"
+   },
+   {
+    "id": "662",
+    "namn": "Gislaved"
+   },
+   {
+    "id": "665",
+    "namn": "Vaggeryd"
+   },
+   {
+    "id": "680",
+    "namn": "Jönköping"
+   },
+   {
+    "id": "682",
+    "namn": "Nässjö"
+   },
+   {
+    "id": "683",
+    "namn": "Värnamo"
+   },
+   {
+    "id": "684",
+    "namn": "Sävsjö"
+   },
+   {
+    "id": "685",
+    "namn": "Vetlanda"
+   },
+   {
+    "id": "686",
+    "namn": "Eksjö"
+   },
+   {
+    "id": "687",
+    "namn": "Tranås"
+   },
+   {
+    "id": "760",
+    "namn": "Uppvidinge"
+   },
+   {
+    "id": "761",
+    "namn": "Lessebo"
+   },
+   {
+    "id": "763",
+    "namn": "Tingsryd"
+   },
+   {
+    "id": "764",
+    "namn": "Alvesta"
+   },
+   {
+    "id": "765",
+    "namn": "Älmhult"
+   },
+   {
+    "id": "767",
+    "namn": "Markaryd"
+   },
+   {
+    "id": "780",
+    "namn": "Växjö"
+   },
+   {
+    "id": "781",
+    "namn": "Ljungby"
+   },
+   {
+    "id": "821",
+    "namn": "Högsby"
+   },
+   {
+    "id": "834",
+    "namn": "Torsås"
+   },
+   {
+    "id": "840",
+    "namn": "Mörbylånga"
+   },
+   {
+    "id": "860",
+    "namn": "Hultsfred"
+   },
+   {
+    "id": "861",
+    "namn": "Mönsterås"
+   },
+   {
+    "id": "862",
+    "namn": "Emmaboda"
+   },
+   {
+    "id": "880",
+    "namn": "Kalmar"
+   },
+   {
+    "id": "881",
+    "namn": "Nybro"
+   },
+   {
+    "id": "882",
+    "namn": "Oskarshamn"
+   },
+   {
+    "id": "883",
+    "namn": "Västervik"
+   },
+   {
+    "id": "884",
+    "namn": "Vimmerby"
+   },
+   {
+    "id": "885",
+    "namn": "Borgholm"
+   },
+   {
+    "id": "980",
+    "namn": "Gotland"
+   },
+   {
+    "id": "1060",
+    "namn": "Olofström"
+   },
+   {
+    "id": "1080",
+    "namn": "Karlskrona"
+   },
+   {
+    "id": "1081",
+    "namn": "Ronneby"
+   },
+   {
+    "id": "1082",
+    "namn": "Karlshamn"
+   },
+   {
+    "id": "1083",
+    "namn": "Sölvesborg"
+   },
+   {
+    "id": "1214",
+    "namn": "Svalöv"
+   },
+   {
+    "id": "1230",
+    "namn": "Staffanstorp"
+   },
+   {
+    "id": "1231",
+    "namn": "Burlöv"
+   },
+   {
+    "id": "1233",
+    "namn": "Vellinge"
+   },
+   {
+    "id": "1256",
+    "namn": "Östra Göinge"
+   },
+   {
+    "id": "1257",
+    "namn": "Örkelljunga"
+   },
+   {
+    "id": "1260",
+    "namn": "Bjuv"
+   },
+   {
+    "id": "1261",
+    "namn": "Kävlinge"
+   },
+   {
+    "id": "1262",
+    "namn": "Lomma"
+   },
+   {
+    "id": "1263",
+    "namn": "Svedala"
+   },
+   {
+    "id": "1264",
+    "namn": "Skurup"
+   },
+   {
+    "id": "1265",
+    "namn": "Sjöbo"
+   },
+   {
+    "id": "1266",
+    "namn": "Hörby"
+   },
+   {
+    "id": "1267",
+    "namn": "Höör"
+   },
+   {
+    "id": "1270",
+    "namn": "Tomelilla"
+   },
+   {
+    "id": "1272",
+    "namn": "Bromölla"
+   },
+   {
+    "id": "1273",
+    "namn": "Osby"
+   },
+   {
+    "id": "1275",
+    "namn": "Perstorp"
+   },
+   {
+    "id": "1276",
+    "namn": "Klippan"
+   },
+   {
+    "id": "1277",
+    "namn": "Åstorp"
+   },
+   {
+    "id": "1278",
+    "namn": "Båstad"
+   },
+   {
+    "id": "1280",
+    "namn": "Malmö"
+   },
+   {
+    "id": "1281",
+    "namn": "Lund"
+   },
+   {
+    "id": "1282",
+    "namn": "Landskrona"
+   },
+   {
+    "id": "1283",
+    "namn": "Helsingborg"
+   },
+   {
+    "id": "1284",
+    "namn": "Höganäs"
+   },
+   {
+    "id": "1285",
+    "namn": "Eslöv"
+   },
+   {
+    "id": "1286",
+    "namn": "Ystad"
+   },
+   {
+    "id": "1287",
+    "namn": "Trelleborg"
+   },
+   {
+    "id": "1290",
+    "namn": "Kristianstad"
+   },
+   {
+    "id": "1291",
+    "namn": "Simrishamn"
+   },
+   {
+    "id": "1292",
+    "namn": "Ängelholm"
+   },
+   {
+    "id": "1293",
+    "namn": "Hässleholm"
+   },
+   {
+    "id": "1315",
+    "namn": "Hylte"
+   },
+   {
+    "id": "1380",
+    "namn": "Halmstad"
+   },
+   {
+    "id": "1381",
+    "namn": "Laholm"
+   },
+   {
+    "id": "1382",
+    "namn": "Falkenberg"
+   },
+   {
+    "id": "1383",
+    "namn": "Varberg"
+   },
+   {
+    "id": "1384",
+    "namn": "Kungsbacka"
+   },
+   {
+    "id": "1401",
+    "namn": "Härryda"
+   },
+   {
+    "id": "1402",
+    "namn": "Partille"
+   },
+   {
+    "id": "1407",
+    "namn": "Öckerö"
+   },
+   {
+    "id": "1415",
+    "namn": "Stenungsund"
+   },
+   {
+    "id": "1419",
+    "namn": "Tjörn"
+   },
+   {
+    "id": "1421",
+    "namn": "Orust"
+   },
+   {
+    "id": "1427",
+    "namn": "Sotenäs"
+   },
+   {
+    "id": "1430",
+    "namn": "Munkedal"
+   },
+   {
+    "id": "1435",
+    "namn": "Tanum"
+   },
+   {
+    "id": "1438",
+    "namn": "Dals-Ed"
+   },
+   {
+    "id": "1439",
+    "namn": "Färgelanda"
+   },
+   {
+    "id": "1440",
+    "namn": "Ale"
+   },
+   {
+    "id": "1441",
+    "namn": "Lerum"
+   },
+   {
+    "id": "1442",
+    "namn": "Vårgårda"
+   },
+   {
+    "id": "1443",
+    "namn": "Bollebygd"
+   },
+   {
+    "id": "1444",
+    "namn": "Grästorp"
+   },
+   {
+    "id": "1445",
+    "namn": "Essunga"
+   },
+   {
+    "id": "1446",
+    "namn": "Karlsborg"
+   },
+   {
+    "id": "1447",
+    "namn": "Gullspång"
+   },
+   {
+    "id": "1452",
+    "namn": "Tranemo"
+   },
+   {
+    "id": "1460",
+    "namn": "Bengtsfors"
+   },
+   {
+    "id": "1461",
+    "namn": "Mellerud"
+   },
+   {
+    "id": "1462",
+    "namn": "Lilla Edet"
+   },
+   {
+    "id": "1463",
+    "namn": "Mark"
+   },
+   {
+    "id": "1465",
+    "namn": "Svenljunga"
+   },
+   {
+    "id": "1466",
+    "namn": "Herrljunga"
+   },
+   {
+    "id": "1470",
+    "namn": "Vara"
+   },
+   {
+    "id": "1471",
+    "namn": "Götene"
+   },
+   {
+    "id": "1472",
+    "namn": "Tibro"
+   },
+   {
+    "id": "1473",
+    "namn": "Töreboda"
+   },
+   {
+    "id": "1480",
+    "namn": "Göteborg"
+   },
+   {
+    "id": "1481",
+    "namn": "Mölndal"
+   },
+   {
+    "id": "1482",
+    "namn": "Kungälv"
+   },
+   {
+    "id": "1484",
+    "namn": "Lysekil"
+   },
+   {
+    "id": "1485",
+    "namn": "Uddevalla"
+   },
+   {
+    "id": "1486",
+    "namn": "Strömstad"
+   },
+   {
+    "id": "1487",
+    "namn": "Vänersborg"
+   },
+   {
+    "id": "1488",
+    "namn": "Trollhättan"
+   },
+   {
+    "id": "1489",
+    "namn": "Alingsås"
+   },
+   {
+    "id": "1490",
+    "namn": "Borås"
+   },
+   {
+    "id": "1491",
+    "namn": "Ulricehamn"
+   },
+   {
+    "id": "1492",
+    "namn": "Åmål"
+   },
+   {
+    "id": "1493",
+    "namn": "Mariestad"
+   },
+   {
+    "id": "1494",
+    "namn": "Lidköping"
+   },
+   {
+    "id": "1495",
+    "namn": "Skara"
+   },
+   {
+    "id": "1496",
+    "namn": "Skövde"
+   },
+   {
+    "id": "1497",
+    "namn": "Hjo"
+   },
+   {
+    "id": "1498",
+    "namn": "Tidaholm"
+   },
+   {
+    "id": "1499",
+    "namn": "Falköping"
+   },
+   {
+    "id": "1715",
+    "namn": "Kil"
+   },
+   {
+    "id": "1730",
+    "namn": "Eda"
+   },
+   {
+    "id": "1737",
+    "namn": "Torsby"
+   },
+   {
+    "id": "1760",
+    "namn": "Storfors"
+   },
+   {
+    "id": "1761",
+    "namn": "Hammarö"
+   },
+   {
+    "id": "1762",
+    "namn": "Munkfors"
+   },
+   {
+    "id": "1763",
+    "namn": "Forshaga"
+   },
+   {
+    "id": "1764",
+    "namn": "Grums"
+   },
+   {
+    "id": "1765",
+    "namn": "Årjäng"
+   },
+   {
+    "id": "1766",
+    "namn": "Sunne"
+   },
+   {
+    "id": "1780",
+    "namn": "Karlstad"
+   },
+   {
+    "id": "1781",
+    "namn": "Kristinehamn"
+   },
+   {
+    "id": "1782",
+    "namn": "Filipstad"
+   },
+   {
+    "id": "1783",
+    "namn": "Hagfors"
+   },
+   {
+    "id": "1784",
+    "namn": "Arvika"
+   },
+   {
+    "id": "1785",
+    "namn": "Säffle"
+   },
+   {
+    "id": "1814",
+    "namn": "Lekeberg"
+   },
+   {
+    "id": "1860",
+    "namn": "Laxå"
+   },
+   {
+    "id": "1861",
+    "namn": "Hallsberg"
+   },
+   {
+    "id": "1862",
+    "namn": "Degerfors"
+   },
+   {
+    "id": "1863",
+    "namn": "Hällefors"
+   },
+   {
+    "id": "1864",
+    "namn": "Ljusnarsberg"
+   },
+   {
+    "id": "1880",
+    "namn": "Örebro"
+   },
+   {
+    "id": "1881",
+    "namn": "Kumla"
+   },
+   {
+    "id": "1882",
+    "namn": "Askersund"
+   },
+   {
+    "id": "1883",
+    "namn": "Karlskoga"
+   },
+   {
+    "id": "1884",
+    "namn": "Nora"
+   },
+   {
+    "id": "1885",
+    "namn": "Lindesberg"
+   },
+   {
+    "id": "1904",
+    "namn": "Skinnskatteberg"
+   },
+   {
+    "id": "1907",
+    "namn": "Surahammar"
+   },
+   {
+    "id": "1960",
+    "namn": "Kungsör"
+   },
+   {
+    "id": "1961",
+    "namn": "Hallstahammar"
+   },
+   {
+    "id": "1962",
+    "namn": "Norberg"
+   },
+   {
+    "id": "1980",
+    "namn": "Västerås"
+   },
+   {
+    "id": "1981",
+    "namn": "Sala"
+   },
+   {
+    "id": "1982",
+    "namn": "Fagersta"
+   },
+   {
+    "id": "1983",
+    "namn": "Köping"
+   },
+   {
+    "id": "1984",
+    "namn": "Arboga"
+   },
+   {
+    "id": "2021",
+    "namn": "Vansbro"
+   },
+   {
+    "id": "2023",
+    "namn": "Malung-Sälen"
+   },
+   {
+    "id": "2026",
+    "namn": "Gagnef"
+   },
+   {
+    "id": "2029",
+    "namn": "Leksand"
+   },
+   {
+    "id": "2031",
+    "namn": "Rättvik"
+   },
+   {
+    "id": "2034",
+    "namn": "Orsa"
+   },
+   {
+    "id": "2039",
+    "namn": "Älvdalen"
+   },
+   {
+    "id": "2061",
+    "namn": "Smedjebacken"
+   },
+   {
+    "id": "2062",
+    "namn": "Mora"
+   },
+   {
+    "id": "2080",
+    "namn": "Falun"
+   },
+   {
+    "id": "2081",
+    "namn": "Borlänge"
+   },
+   {
+    "id": "2082",
+    "namn": "Säter"
+   },
+   {
+    "id": "2083",
+    "namn": "Hedemora"
+   },
+   {
+    "id": "2084",
+    "namn": "Avesta"
+   },
+   {
+    "id": "2085",
+    "namn": "Ludvika"
+   },
+   {
+    "id": "2101",
+    "namn": "Ockelbo"
+   },
+   {
+    "id": "2104",
+    "namn": "Hofors"
+   },
+   {
+    "id": "2121",
+    "namn": "Ovanåker"
+   },
+   {
+    "id": "2132",
+    "namn": "Nordanstig"
+   },
+   {
+    "id": "2161",
+    "namn": "Ljusdal"
+   },
+   {
+    "id": "2180",
+    "namn": "Gävle"
+   },
+   {
+    "id": "2181",
+    "namn": "Sandviken"
+   },
+   {
+    "id": "2182",
+    "namn": "Söderhamn"
+   },
+   {
+    "id": "2183",
+    "namn": "Bollnäs"
+   },
+   {
+    "id": "2184",
+    "namn": "Hudiksvall"
+   },
+   {
+    "id": "2260",
+    "namn": "Ånge"
+   },
+   {
+    "id": "2262",
+    "namn": "Timrå"
+   },
+   {
+    "id": "2280",
+    "namn": "Härnösand"
+   },
+   {
+    "id": "2281",
+    "namn": "Sundsvall"
+   },
+   {
+    "id": "2282",
+    "namn": "Kramfors"
+   },
+   {
+    "id": "2283",
+    "namn": "Sollefteå"
+   },
+   {
+    "id": "2284",
+    "namn": "Örnsköldsvik"
+   },
+   {
+    "id": "2303",
+    "namn": "Ragunda"
+   },
+   {
+    "id": "2305",
+    "namn": "Bräcke"
+   },
+   {
+    "id": "2309",
+    "namn": "Krokom"
+   },
+   {
+    "id": "2313",
+    "namn": "Strömsund"
+   },
+   {
+    "id": "2321",
+    "namn": "Åre"
+   },
+   {
+    "id": "2326",
+    "namn": "Berg"
+   },
+   {
+    "id": "2361",
+    "namn": "Härjedalen"
+   },
+   {
+    "id": "2380",
+    "namn": "Östersund"
+   },
+   {
+    "id": "2401",
+    "namn": "Nordmaling"
+   },
+   {
+    "id": "2403",
+    "namn": "Bjurholm"
+   },
+   {
+    "id": "2404",
+    "namn": "Vindeln"
+   },
+   {
+    "id": "2409",
+    "namn": "Robertsfors"
+   },
+   {
+    "id": "2417",
+    "namn": "Norsjö"
+   },
+   {
+    "id": "2418",
+    "namn": "Malå"
+   },
+   {
+    "id": "2421",
+    "namn": "Storuman"
+   },
+   {
+    "id": "2422",
+    "namn": "Sorsele"
+   },
+   {
+    "id": "2425",
+    "namn": "Dorotea"
+   },
+   {
+    "id": "2460",
+    "namn": "Vännäs"
+   },
+   {
+    "id": "2462",
+    "namn": "Vilhelmina"
+   },
+   {
+    "id": "2463",
+    "namn": "Åsele"
+   },
+   {
+    "id": "2480",
+    "namn": "Umeå"
+   },
+   {
+    "id": "2481",
+    "namn": "Lycksele"
+   },
+   {
+    "id": "2482",
+    "namn": "Skellefteå"
+   },
+   {
+    "id": "2505",
+    "namn": "Arvidsjaur"
+   },
+   {
+    "id": "2506",
+    "namn": "Arjeplog"
+   },
+   {
+    "id": "2510",
+    "namn": "Jokkmokk"
+   },
+   {
+    "id": "2513",
+    "namn": "Överkalix"
+   },
+   {
+    "id": "2514",
+    "namn": "Kalix"
+   },
+   {
+    "id": "2518",
+    "namn": "Övertorneå"
+   },
+   {
+    "id": "2521",
+    "namn": "Pajala"
+   },
+   {
+    "id": "2523",
+    "namn": "Gällivare"
+   },
+   {
+    "id": "2560",
+    "namn": "Älvsbyn"
+   },
+   {
+    "id": "2580",
+    "namn": "Luleå"
+   },
+   {
+    "id": "2581",
+    "namn": "Piteå"
+   },
+   {
+    "id": "2582",
+    "namn": "Boden"
+   },
+   {
+    "id": "2583",
+    "namn": "Haparanda"
+   },
+   {
+    "id": "2584",
+    "namn": "Kiruna"
+   }
+  ]
+ }
+}

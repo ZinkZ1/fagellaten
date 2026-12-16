@@ -1,0 +1,18 @@
+{
+ "max_alder_dagar": 2,
+ "bevakningar": [
+  {
+   "namn": "Rariteter i hela Sverige",
+   "arter": ["Härfågel", "Biätare", "Rosenstare", "Svartstork"],
+   "omraden": [],
+   "prioritet": 4
+  },
+  {
+   "namn": "Ugglor i Uppland",
+   "aktiv": false,
+   "arter": ["Lappuggla", "Berguv", "Slaguggla", "Hökuggla"],
+   "omraden": [{"typ": "landskap", "namn": "Uppland"}],
+   "prioritet": 3
+  }
+ ]
+}

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fågellarm</title>
+<meta name="description" content="Välj vilka fågelarter och områden du vill få pushnotiser om när de rapporteras på Artportalen.">
+<meta name="theme-color" content="#16324f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1a27);--ink:light-dark(#152230,#e8eef4);--soft:light-dark(#5a6b7c,#9fb0c1);
+ --band:#16324f;--bandink:#f3f6f9;--acc:#e46b2e;--card:light-dark(#f3f6f9,#16263a);--line:light-dark(#dde4eb,#25384f);
+ --ok:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:var(--bandink);padding:22px 0 24px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,5vw,42px);flex:1 1 auto}
+.top h1 svg{vertical-align:-4px;margin-right:6px}
+.ghost{background:transparent;border:1.5px solid #ffffff40;border-radius:999px;padding:9px 16px;min-height:44px;color:var(--bandink);text-decoration:none;display:inline-flex;align-items:center}
+.sub{color:#c7d4e2;font-size:15px;margin:10px 0 0;max-width:60ch}
+main{padding-top:22px;padding-bottom:80px}
+section{margin-bottom:28px}
+section>h2{font-size:24px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card.off{opacity:.65}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 200px}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:12px 0 4px}
+input[type=text],input[type=password],input[type=number],input:not([type]),select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:46px}
+input.name{font:600 19px Literata,Georgia,serif;border-color:transparent;background:transparent;padding-left:0}
+input.name:hover,input.name:focus{border-color:var(--line);background:var(--bg);padding-left:12px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:0 18px;min-height:46px;font-weight:600}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.small{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;font-size:15px}
+.chip i{color:var(--soft);font-size:13px}
+.chip button{border:0;background:none;width:30px;height:30px;border-radius:50%;color:var(--soft);font-size:18px;line-height:1}
+.chip button:hover{background:var(--card);color:var(--ink)}
+.muted{color:var(--soft);font-size:14px}
+.combo{position:relative}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0004;max-height:280px;overflow-y:auto}
+.sugg li{padding:8px 12px;border-radius:8px;cursor:pointer;line-height:1.3}
+.sugg li i{display:block;color:var(--soft);font-size:13px}
+.sugg li[aria-selected=true],.sugg li:hover{background:var(--card)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--acc)}
+.areaAdd{display:grid;grid-template-columns:140px 1fr auto;gap:8px;margin-top:10px}
+.circle{display:grid;grid-template-columns:1fr 1fr 110px;gap:8px;margin-top:8px}
+@media(max-width:560px){.areaAdd{grid-template-columns:1fr}.circle{grid-template-columns:1fr 1fr}}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;z-index:30}
+.bar .row{justify-content:space-between}
+#status{font-size:15px}
+#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
+details.card summary{cursor:pointer;font-weight:600}
+ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin-bottom:6px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:300px;overflow:auto}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Fågellarm</h1>
+   <a class="ghost" href="./">Fågelläten</a>
+  </div>
+  <p class="sub">Få en notis i telefonen när utvalda arter rapporteras på Artportalen i dina områden. Larmet kollar efter nya fynd ungefär var tionde minut.</p>
+ </div>
+</header>
+
+<main class="wrap">
+ <section>
+  <h2>Bevakningar</h2>
+  <p class="muted" style="margin-top:0">En bevakning är en grupp arter i ett eller flera områden. Utan områden gäller den hela Sverige.</p>
+  <div id="watches"></div>
+  <button class="btn sec" id="addWatch">+ Ny bevakning</button>
+ </section>
+
+ <section>
+  <h2>Allmänt</h2>
+  <div class="card">
+   <label class="f" for="maxAge">Larma bara om fyndet är högst så här många dagar gammalt</label>
+   <input id="maxAge" type="number" min="0.5" step="0.5" style="max-width:140px">
+   <p class="muted">Hindrar notiser när någon lägger in gamla anteckningar.</p>
+  </div>
+ </section>
+
+ <section>
+  <h2>Koppling</h2>
+  <details class="card" id="setup">
+   <summary>Notiser och spara till GitHub</summary>
+   <label class="f" for="topic">Ditt ntfy-ämne (samma som hemligheten NTFY_TOPIC)</label>
+   <div class="row"><input id="topic" class="grow" autocomplete="off" spellcheck="false" placeholder="t.ex. fagellarm-k3x9q2…"><button class="btn sec" id="genTopic" type="button">Slumpa</button><button class="btn sec" id="testNtfy" type="button">Testnotis</button></div>
+   <p class="muted">Ämnet fungerar som ett lösenord: den som känner till det kan läsa dina notiser. Prenumerera på det i appen <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a>.</p>
+   <label class="f" for="repo">GitHub-repo</label>
+   <input id="repo" autocomplete="off" spellcheck="false" placeholder="ägare/repo">
+   <label class="f" for="token">GitHub-token (valfritt, för att spara direkt härifrån)</label>
+   <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+   <p class="muted">Skapa en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> med bara det här repot och behörigheten <b>Contents: Read and write</b>. Den sparas bara i den här webbläsaren. Utan token kan du kopiera inställningarna och klistra in dem på GitHub.</p>
+  </details>
+ </section>
+
+ <section id="manual" hidden>
+  <h2>Klistra in på GitHub</h2>
+  <div class="card">
+   <p style="margin-top:0">Kopiera texten, öppna filen på GitHub, ersätt allt innehåll och tryck <b>Commit changes</b>.</p>
+   <div class="row"><button class="btn" id="copy">Kopiera</button><a class="btn sec" id="ghEdit" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Öppna på GitHub</a></div>
+   <pre id="json"></pre>
+  </div>
+ </section>
+</main>
+
+<div class="bar"><div class="wrap row"><span id="status" role="status" aria-live="polite"></span><button class="btn" id="save">Spara</button></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FILE = 'larm/installningar.json';
+const TYPES = { lan: 'Län', landskap: 'Landskap', kommun: 'Kommun', cirkel: 'Runt en plats' };
+const PRIO = [[3, 'Normal'], [4, 'Hög'], [5, 'Brådskande']];
+const store = {
+ get: (k, d = '') => { try { return localStorage.getItem('larm-' + k) ?? d; } catch { return d; } },
+ set: (k, v) => { try { v ? localStorage.setItem('larm-' + k, v) : localStorage.removeItem('larm-' + k); } catch {} }
+};
+
+let cfg = { max_alder_dagar: 2, bevakningar: [] };
+let sha = null, species = [], areas = {};
+
+function setStatus(t, cls = '') { const s = $('status'); s.textContent = t; s.className = cls; }
+
+function guessRepo() {
+ const h = location.hostname;
+ if (h.endsWith('.github.io')) return h.split('.')[0] + '/' + (location.pathname.split('/')[1] || h);
+ return 'ZinkZ1/fagellaten';
+}
+
+// --- data ---------------------------------------------------------------
+async function loadSpecies() {
+ const txt = await (await fetch('arter.txt')).text();
+ species = txt.split('\n').filter(l => l && !l.startsWith('#')).map(l => {
+  const [sv, lat, eu] = l.split('|'); return { sv, lat, eu: eu === '1', k: sv.toLowerCase() };
+ });
+}
+async function loadAreas() { areas = await (await fetch('larm/omraden.json', { cache: 'no-cache' })).json(); }
+
+const b64enc = s => { const b = new TextEncoder().encode(s); let r = ''; b.forEach(x => r += String.fromCharCode(x)); return btoa(r); };
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const api = (path, opt = {}) => fetch('https://api.github.com/repos/' + $('repo').value.trim() + path, {
+ ...opt, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + $('token').value.trim(), ...(opt.headers || {}) }
+});
+
+async function loadConfig() {
+ const token = $('token').value.trim();
+ try {
+  if (token) {
+   const r = await api('/contents/' + FILE + '?t=' + Date.now());
+   if (!r.ok) throw new Error('GitHub svarade ' + r.status);
+   const j = await r.json(); sha = j.sha; cfg = JSON.parse(b64dec(j.content));
+  } else {
+   const r = await fetch(FILE + '?t=' + Date.now(), { cache: 'no-store' });
+   if (!r.ok) throw new Error('Kunde inte läsa ' + FILE);
+   cfg = await r.json();
+  }
+  cfg.bevakningar ||= [];
+  setStatus('');
+ } catch (e) { setStatus(e.message, 'bad'); }
+ render();
+}
+
+// --- rendering ----------------------------------------------------------
+function areaLabel(o) {
+ if (o.typ === 'cirkel') return `${esc(o.namn || 'Plats')} <i>${o.radie_km ?? 10} km</i>`;
+ return `${esc(o.namn)} <i>${(TYPES[o.typ] || o.typ).toLowerCase()}</i>`;
+}
+
+function render() {
+ $('maxAge').value = cfg.max_alder_dagar ?? 2;
+ const box = $('watches'); box.innerHTML = '';
+ if (!cfg.bevakningar.length) box.innerHTML = '<p class="muted">Inga bevakningar ännu.</p>';
+ cfg.bevakningar.forEach((b, i) => {
+  b.arter ||= []; b.omraden ||= [];
+  const el = document.createElement('div');
+  el.className = 'card' + (b.aktiv === false ? ' off' : '');
+  el.innerHTML = `
+   <div class="row"><input class="name grow" aria-label="Namn på bevakningen" value="${esc(b.namn || '')}" placeholder="Namn, t.ex. Rariteter nära hemma" data-k="namn">
+    <label class="switch"><input type="checkbox" data-k="aktiv" ${b.aktiv === false ? '' : 'checked'}> På</label></div>
+   <label class="f">Arter <span class="muted" style="font-weight:400">(${b.arter.length || 'alla fåglar'})</span></label>
+   <div class="combo"><input data-k="art" placeholder="Lägg till art, t.ex. lappuggla" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul class="sugg" role="listbox" hidden></ul></div>
+   <div class="chips">${b.arter.map((a, j) => `<span class="chip">${esc(a)}<button type="button" aria-label="Ta bort ${esc(a)}" data-del-art="${j}">×</button></span>`).join('')}</div>
+   ${b.arter.length ? '' : '<p class="muted" style="margin:6px 0 0">Utan arter larmar bevakningen för alla fåglar, vilket kan bli väldigt många notiser.</p>'}
+   <label class="f">Områden</label>
+   <div class="chips">${b.omraden.length ? b.omraden.map((o, j) => `<span class="chip">${areaLabel(o)}<button type="button" aria-label="Ta bort område" data-del-area="${j}">×</button></span>`).join('') : '<span class="muted">Hela Sverige</span>'}</div>
+   <div class="areaAdd"><select data-k="atyp" aria-label="Typ av område">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+    <select data-k="aval" aria-label="Område"></select><button type="button" class="btn sec" data-k="addArea">Lägg till</button></div>
+   <div class="circle" hidden><input data-k="clat" inputmode="decimal" placeholder="Latitud" aria-label="Latitud"><input data-k="clon" inputmode="decimal" placeholder="Longitud" aria-label="Longitud">
+    <input data-k="crad" type="number" min="0.5" step="0.5" value="10" aria-label="Radie i km" title="Radie i km"><button type="button" class="btn sec small" data-k="pos">Använd min position</button>
+    <input data-k="cnamn" placeholder="Namn, t.ex. Hemma" aria-label="Namn på platsen"></div>
+   <div class="row" style="margin-top:14px;justify-content:space-between">
+    <label class="switch"><input type="checkbox" data-k="bara_sakra" ${b.bara_sakra ? 'checked' : ''}> Hoppa över osäkra artbestämningar</label>
+    <span class="row"><label class="muted" for="p${i}">Notis</label><select id="p${i}" data-k="prioritet" style="width:auto;min-height:38px">${PRIO.map(([v, t]) => `<option value="${v}" ${(b.prioritet ?? 4) == v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <button type="button" class="btn sec small" data-k="remove">Ta bort</button></span></div>`;
+  wire(el, b);
+  box.append(el);
+ });
+}
+
+function fillAreaSelect(sel, typ) {
+ sel.innerHTML = typ === 'cirkel' ? '' : (areas[typ]?.omraden || []).slice().sort((a, b) => a.namn.localeCompare(b.namn, 'sv'))
+  .map(o => `<option value="${esc(o.namn)}">${esc(o.namn)}</option>`).join('');
+ sel.hidden = typ === 'cirkel';
+}
+
+function wire(el, b) {
+ const q = s => el.querySelector(`[data-k="${s}"]`);
+ q('namn').oninput = e => { b.namn = e.target.value; };
+ q('aktiv').onchange = e => { if (e.target.checked) delete b.aktiv; else b.aktiv = false; el.classList.toggle('off', !e.target.checked); };
+ q('bara_sakra').onchange = e => { if (e.target.checked) b.bara_sakra = true; else delete b.bara_sakra; };
+ q('prioritet').onchange = e => { b.prioritet = +e.target.value; };
+ q('remove').onclick = () => { if (confirm(`Ta bort bevakningen "${b.namn || 'utan namn'}"?`)) { cfg.bevakningar.splice(cfg.bevakningar.indexOf(b), 1); render(); } };
+ el.querySelectorAll('[data-del-art]').forEach(x => x.onclick = () => { b.arter.splice(+x.dataset.delArt, 1); render(); });
+ el.querySelectorAll('[data-del-area]').forEach(x => x.onclick = () => { b.omraden.splice(+x.dataset.delArea, 1); render(); });
+
+ // områden
+ const typ = q('atyp'), val = q('aval'), circ = el.querySelector('.circle');
+ typ.value = el.dataset.typ || 'landskap';
+ const upd = () => { fillAreaSelect(val, typ.value); circ.hidden = typ.value !== 'cirkel'; };
+ typ.onchange = upd; upd();
+ q('pos').onclick = () => {
+  if (!navigator.geolocation) return setStatus('Platstjänster saknas i webbläsaren.', 'bad');
+  setStatus('Hämtar position…');
+  navigator.geolocation.getCurrentPosition(p => {
+   q('clat').value = p.coords.latitude.toFixed(5); q('clon').value = p.coords.longitude.toFixed(5); setStatus('');
+  }, e => setStatus('Kunde inte hämta position: ' + e.message, 'bad'), { enableHighAccuracy: true, timeout: 15000 });
+ };
+ q('addArea').onclick = () => {
+  if (typ.value === 'cirkel') {
+   const lat = parseFloat(q('clat').value.replace(',', '.')), lon = parseFloat(q('clon').value.replace(',', '.')), r = parseFloat(q('crad').value) || 10;
+   if (!(lat > 54 && lat < 70 && lon > 9 && lon < 25)) return setStatus('Ange en position i Sverige, eller tryck "Använd min position".', 'bad');
+   b.omraden.push({ typ: 'cirkel', namn: q('cnamn').value.trim() || undefined, lat, lon, radie_km: r });
+  } else {
+   if (!val.value || b.omraden.some(o => o.typ === typ.value && o.namn === val.value)) return;
+   b.omraden.push({ typ: typ.value, namn: val.value });
+  }
+  setStatus(''); render();
+ };
+
+ // arter med förslag
+ const inp = q('art'), list = el.querySelector('.sugg');
+ let hits = [], cur = -1;
+ const close = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); cur = -1; };
+ const add = name => {
+  name = name.trim(); if (!name) return;
+  if (!b.arter.some(a => a.toLowerCase() === name.toLowerCase())) b.arter.push(name);
+  render(); const again = $('watches').children[cfg.bevakningar.indexOf(b)]?.querySelector('[data-k="art"]'); again?.focus();
+ };
+ inp.oninput = () => {
+  const t = inp.value.trim().toLowerCase();
+  if (t.length < 2) return close();
+  const starts = [], inside = [];
+  for (const s of species) {
+   if (s.k.startsWith(t)) starts.push(s); else if (s.k.includes(t) || s.lat.toLowerCase().startsWith(t)) inside.push(s);
+  }
+  const rank = a => a.sort((x, y) => (y.eu - x.eu) || x.sv.length - y.sv.length);
+  hits = [...rank(starts), ...rank(inside)].slice(0, 12);
+  list.innerHTML = hits.map((s, j) => `<li role="option" data-j="${j}">${esc(s.sv)}<i>${esc(s.lat)}</i></li>`).join('');
+  list.hidden = !hits.length; inp.setAttribute('aria-expanded', String(!!hits.length)); cur = -1;
+ };
+ inp.onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+   if (list.hidden) return; e.preventDefault();
+   cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+   [...list.children].forEach((li, j) => li.setAttribute('aria-selected', j === cur));
+  } else if (e.key === 'Enter') {
+   e.preventDefault(); add(cur >= 0 ? hits[cur].sv : (hits[0]?.sv || inp.value));
+  } else if (e.key === 'Escape') close();
+ };
+ list.onmousedown = e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); add(hits[+li.dataset.j].sv); } };
+ inp.onblur = () => setTimeout(close, 150);
+}
+
+// --- spara --------------------------------------------------------------
+function cleaned() {
+ return JSON.stringify({ ...cfg, max_alder_dagar: parseFloat($('maxAge').value) || 2 }, null, 1) + '\n';
+}
+
+async function save() {
+ const text = cleaned(), repo = $('repo').value.trim(), token = $('token').value.trim();
+ if (!token) {
+  $('json').textContent = text;
+  $('ghEdit').href = `https://github.com/${repo}/edit/main/${FILE}`;
+  $('manual').hidden = false; $('manual').scrollIntoView({ behavior: 'smooth' });
+  setStatus('Kopiera och klistra in på GitHub, eller lägg in en token under Koppling.');
+  return;
+ }
+ setStatus('Sparar…');
+ try {
+  if (!sha) { const r = await api('/contents/' + FILE); if (r.ok) sha = (await r.json()).sha; }
+  const r = await api('/contents/' + FILE, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+   body: JSON.stringify({ message: 'Ändra inställningar för fågellarmet', content: b64enc(text), sha: sha || undefined }) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(r.status === 409 ? 'Filen har ändrats på annat håll. Ladda om sidan och försök igen.' : (j.message || 'GitHub svarade ' + r.status));
+  sha = j.content.sha; $('manual').hidden = true;
+  setStatus('Sparat. Gäller från nästa kontroll.', 'ok');
+ } catch (e) { setStatus('Kunde inte spara: ' + e.message, 'bad'); }
+}
+
+// --- start --------------------------------------------------------------
+$('repo').value = store.get('repo', guessRepo());
+$('token').value = store.get('token');
+$('topic').value = store.get('topic');
+if (!$('token').value || !$('topic').value) $('setup').open = true;
+$('repo').onchange = e => { store.set('repo', e.target.value.trim()); sha = null; loadConfig(); };
+$('token').onchange = e => { store.set('token', e.target.value.trim()); sha = null; loadConfig(); };
+$('topic').onchange = e => store.set('topic', e.target.value.trim());
+$('genTopic').onclick = () => {
+ const a = new Uint8Array(9); crypto.getRandomValues(a);
+ $('topic').value = 'fagellarm-' + [...a].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+ store.set('topic', $('topic').value);
+};
+$('testNtfy').onclick = async () => {
+ const t = $('topic').value.trim(); if (!t) return setStatus('Ange ett ntfy-ämne först.', 'bad');
+ try {
+  const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: t, title: 'Fågellarm 🐦', message: 'Testnotis från inställningssidan. Det fungerar!', tags: ['bird'] }) });
+  setStatus(r.ok ? 'Testnotis skickad. Kom den fram i ntfy-appen?' : 'ntfy svarade ' + r.status, r.ok ? 'ok' : 'bad');
+ } catch (e) { setStatus('Kunde inte nå ntfy.sh: ' + e.message, 'bad'); }
+};
+$('addWatch').onclick = () => { cfg.bevakningar.push({ namn: '', arter: [], omraden: [], prioritet: 4 }); render(); $('watches').lastElementChild.querySelector('.name').focus(); };
+$('maxAge').onchange = e => { cfg.max_alder_dagar = parseFloat(e.target.value) || 2; };
+$('save').onclick = save;
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('json').textContent); setStatus('Kopierat.', 'ok'); } catch { setStatus('Markera texten och kopiera manuellt.', 'bad'); } };
+
+Promise.all([loadSpecies(), loadAreas()]).then(loadConfig).catch(e => setStatus('Kunde inte starta: ' + e.message, 'bad'));
+</script>
+</body>
+</html>
