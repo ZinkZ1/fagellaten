@@ -118,7 +118,7 @@ a{color:inherit}
    </div>
    <button class="btn">Sök</button>
   </form>
-  <p class="sub">Svenska namn översätts till latin och de bästa inspelningarna (kvalitet A, sedan B) av sång och lockläte hämtas från xeno-canto. Inspelningar från Norden visas först.</p>
+  <p class="sub">Svenska namn översätts till latin och de bästa inspelningarna (kvalitet A, sedan B) av sång och lockläte hämtas från xeno-canto. Bästa ljudkvalitet visas först, oavsett land.</p>
  </div>
 </header>
 
@@ -654,8 +654,6 @@ function resolve(input) {
 
 /* ---------- xeno-canto ---------- */
 const API = 'https://xeno-canto.org/api/3/recordings';
-const NORDIC = new Set(['Norway', 'Finland', 'Denmark', 'Estonia', 'Latvia', 'Lithuania', 'Iceland']);
-const EUROPE = new Set(['United Kingdom','Ireland','Netherlands','Belgium','Germany','Poland','France','Switzerland','Austria','Czech Republic','Czechia','Slovakia','Hungary','Spain','Portugal','Italy','Slovenia','Croatia','Romania','Bulgaria','Greece','Belarus','Ukraine','Russian Federation','Luxembourg','Serbia','Bosnia Herzegovina','Montenegro','North Macedonia','Albania','Moldova']);
 const cache = new Map();
 
 // Rensar bort mellanslag, citattecken och ett eventuellt inklistrat "key=" före nyckeln
@@ -663,10 +661,10 @@ const cleanKey = k => String(k || '').trim().replace(/^key\s*[=:]\s*/i, '').repl
 
 class XCError extends Error { constructor(code, detail) { super(code); this.detail = detail || ''; } }
 
-async function xc(query, perPage = 500, keyOverride) {
+async function xc(query, perPage = 500, keyOverride, page = 1) {
  const key = cleanKey(keyOverride ?? store.get('xc-key', ''));
  if (!key) throw new XCError('NOKEY');
- const url = `${API}?query=${encodeURIComponent(query)}&per_page=${perPage}&key=${encodeURIComponent(key)}`;
+ const url = `${API}?query=${encodeURIComponent(query)}&per_page=${perPage}${page > 1 ? '&page=' + page : ''}&key=${encodeURIComponent(key)}`;
  if (!keyOverride && cache.has(url)) return cache.get(url);
  let res;
  try { res = await fetch(url); } catch (e) { throw new XCError('NET', e.message); }
@@ -677,16 +675,21 @@ async function xc(query, perPage = 500, keyOverride) {
   throw new XCError(res.status === 401 ? 'BADKEY' : 'HTTP', detail);
  }
  const recs = (data.recordings || []).filter(r => r.file);   // skyddade arter saknar ljudfil
+ recs.numPages = +data.numPages || 1;
  if (!keyOverride) cache.set(url, recs);
  return recs;
 }
 
 const secs = l => { const p = String(l || '0').split(':').map(Number); return p.reduce((a, b) => a * 60 + b, 0); };
+// Rangordning efter ljudkvalitet, oavsett land:
+// kvalitetsbetyg, få andra fåglar i bakgrunden, hög samplingsfrekvens och lagom längd.
 function score(r) {
- let s = { A: 50, B: 30, C: 10 }[r.q] || 0;
- if (r.cnt === 'Sweden') s += 30; else if (NORDIC.has(r.cnt)) s += 22; else if (EUROPE.has(r.cnt)) s += 12;
- s -= Math.min((r.also || []).filter(Boolean).length, 5) * 4;   // färre bakgrundsarter = renare inspelning
- const len = secs(r.length); if (len >= 6 && len <= 150) s += 8; else if (len > 600) s -= 6;
+ let s = { A: 100, B: 60, C: 20 }[r.q] || 0;
+ const bg = (r.also || []).filter(Boolean).length;
+ s += bg === 0 ? 20 : -Math.min(bg, 5) * 5;           // ren inspelning av bara arten
+ const smp = +r.smp || 0; if (smp >= 48000) s += 6; else if (smp >= 44100) s += 4; else if (smp && smp < 32000) s -= 6;
+ const len = secs(r.length);
+ if (len >= 10 && len <= 90) s += 10; else if (len >= 5 && len <= 180) s += 5; else if (len < 3 || len > 600) s -= 8;
  if (r.status && r.status !== 'identified') s -= 40;
  return s;
 }
@@ -700,7 +703,12 @@ async function bestBoth(gen, sp) {
  const name = `${gen} ${sp}`.toLowerCase();
  let all = [];
  for (const q of ['A', 'B']) {
-  all = all.concat((await xc(`sp:"${name}" q:${q}`)).filter(exact));
+  // Vanliga arter har fler än 500 inspelningar per kvalitet: hämta upp till tre sidor
+  const first = await xc(`sp:"${name}" q:${q}`);
+  all = all.concat(first.filter(exact));
+  const more = [];
+  for (let pg = 2; pg <= Math.min(first.numPages, 3); pg++) more.push(xc(`sp:"${name}" q:${q}`, 500, undefined, pg));
+  (await Promise.all(more)).forEach(rs => all = all.concat(rs.filter(exact)));
   if (all.filter(isSong).length >= 8 && all.filter(isCall).length >= 8) break;
  }
  const seen = new Set();

@@ -1,7 +1,7 @@
 // Sparar appens egna filer så att den startar även utan nät.
 // Ljud och sonogram för listor man sparat offline ligger i AUDIO och spelas därifrån.
 // Övriga anrop till xeno-canto (sökningar och ljud) går direkt mot nätet.
-const CACHE = 'fagellaten-v10';
+const CACHE = 'fagellaten-v11';
 const AUDIO = 'fagellaten-ljud';   // byts aldrig ut vid uppdateringar
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './arter.txt'];
 
