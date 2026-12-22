@@ -61,7 +61,8 @@ main.wrap{padding-top:24px;padding-bottom:60px}
 .meta{font-size:14px;color:var(--soft);line-height:1.4}
 .meta b{color:var(--ink);font-weight:600}
 .q{display:inline-block;min-width:22px;text-align:center;border-radius:6px;font-weight:700;font-size:12px;padding:1px 6px;margin-right:6px;color:#fff;background:#2f7d4f}
-.q.B{background:#7a8b2f}.q.C{background:#9a7b22}
+.q.B{background:#7a8b2f}.q.C{background:#9a7b22}.q.own{background:#6b4fa0}
+@media(max-width:520px){.rec{grid-template-columns:52px minmax(0,1fr)}.rec>.row{grid-column:1/-1;justify-content:flex-end}}
 .sono{grid-column:1/-1;height:54px;border-radius:8px;background:#fff center/100% 100% no-repeat;position:relative;overflow:hidden;cursor:pointer}
 .sono i{position:absolute;inset:0 auto 0 0;width:0;background:#e46b2e33;border-right:2px solid var(--acc)}
 .icon{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--ink)}
@@ -127,7 +128,7 @@ a{color:inherit}
  <section id="viewLists" hidden></section>
 </main>
 
-<footer class="wrap">Alla inspelningar kommer från <a href="https://xeno-canto.org" target="_blank" rel="noopener">xeno-canto.org</a> och tillhör respektive inspelare under angiven Creative Commons-licens. Svenska fågelnamn från <a href="https://github.com/birdnet-team/BirdNET-Analyzer" target="_blank" rel="noopener">BirdNET</a> (Cornell Lab of Ornithology och TU Chemnitz, CC BY-NC-SA 4.0). Favoritlistorna sparas bara i den här webbläsaren. Använd Exportera för att ta med dem till en annan enhet.</footer>
+<footer class="wrap">Alla inspelningar kommer från <a href="https://xeno-canto.org" target="_blank" rel="noopener">xeno-canto.org</a> och tillhör respektive inspelare under angiven Creative Commons-licens. Svenska fågelnamn från <a href="https://github.com/birdnet-team/BirdNET-Analyzer" target="_blank" rel="noopener">BirdNET</a> (Cornell Lab of Ornithology och TU Chemnitz, CC BY-NC-SA 4.0). Favoritlistorna och dina egna inspelningar sparas bara i den här webbläsaren och laddas aldrig upp någonstans. Använd Exportera för att ta med dem till en annan enhet.</footer>
 
 <div class="pop" id="pop" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <audio id="audio" preload="none"></audio>
@@ -742,6 +743,55 @@ async function refreshOffline() {
  if (!hasCache) return;
  try { const c = await caches.open(AUDIO_CACHE); offline = new Set((await c.keys()).map(q => q.url)); } catch {}
 }
+/* ---------- Egna inspelningar ----------
+   Ljudfilerna sparas bara i webbläsarens lagring (IndexedDB) på den här enheten.
+   De laddas aldrig upp någonstans, så ingen annan som använder appen kan se dem. */
+const idb = (() => {
+ let dbp;
+ const open = () => dbp ||= new Promise((res, rej) => {
+  const q = indexedDB.open('fagellaten', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('own');
+  q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+ });
+ const run = (mode, fn) => open().then(db => new Promise((res, rej) => {
+  const t = db.transaction('own', mode), req = fn(t.objectStore('own'));
+  t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+ }));
+ return {
+  get: k => run('readonly', st => st.get(k)),
+  put: (k, v) => run('readwrite', st => st.put(v, k)),
+  del: k => run('readwrite', st => st.delete(k)),
+  all: () => run('readonly', st => st.getAll()),
+  keys: () => run('readonly', st => st.getAllKeys())
+ };
+})();
+const ownUrls = new Map();   // id → blob-adress, skapas i förväg så att uppspelning startar direkt vid tryck
+async function loadOwn() {
+ try {
+  const [keys, vals] = await Promise.all([idb.keys(), idb.all()]);
+  keys.forEach((k, i) => { if (!ownUrls.has(k) && vals[i]?.blob) ownUrls.set(k, URL.createObjectURL(vals[i].blob)); });
+ } catch {}
+}
+const isLocal = r => r.own ? ownUrls.has(r.id) : offline.has(fileUrl(r));
+const newOwnId = () => 'own-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmtLen = sec => { sec = Math.round(sec || 0); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+function durationOf(blob) {
+ return new Promise(res => {
+  const a = new Audio(), u = URL.createObjectURL(blob), done = d => { URL.revokeObjectURL(u); res(d); };
+  a.preload = 'metadata'; a.onloadedmetadata = () => done(isFinite(a.duration) ? a.duration : 0); a.onerror = () => done(0);
+  setTimeout(() => done(0), 4000); a.src = u;
+ });
+}
+const blobToDataUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
+const dataUrlToBlob = d => fetch(d).then(x => x.blob());
+// Raderar egna ljudfiler som inte längre finns i någon lista
+async function cleanupOwn(ids) {
+ const used = new Set(lists.flatMap(l => l.items).map(i => i.id));
+ for (const id of ids) if (!used.has(id)) {
+  if (current && current.rec.id === id) { audio.pause(); audio.removeAttribute('src'); audio.load(); current = null; queue = null; }
+  try { await idb.del(id); } catch {} const u = ownUrls.get(id); if (u) URL.revokeObjectURL(u); ownUrls.delete(id); }
+}
+
 function toast(msg, ms = 4000) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
 
 function recCard(r, opts = {}) {
@@ -751,10 +801,13 @@ function recCard(r, opts = {}) {
  return `<div class="rec" data-id="${esc(r.id)}">
   <button class="play" data-act="play" aria-label="Spela">${ICON.play}</button>
   <div class="meta">
-   ${opts.showName ? `<b>${esc(r.sv || r.en)}</b> <i>${esc(r.gen + ' ' + r.sp)}</i><br>` : ''}
-   <span class="q ${esc(r.q)}">${esc(r.q || '–')}</span><b>${esc(sweType(r.type))}</b> · ${esc(r.length)}${offline.has(fileUrl(r)) ? '<span class="off">Offline</span>' : ''}<br>
+   ${opts.showName ? `<b>${esc(r.sv || r.en)}</b> ${r.gen ? `<i>${esc(r.gen + ' ' + r.sp)}</i>` : ''}<br>` : ''}
+   ${r.own
+    ? `<span class="q own">Egen</span><b>${esc(sweType(r.type))}</b>${r.length ? ' · ' + esc(r.length) : ''}<br>
+       ${r.loc ? esc(r.loc) + '<br>' : ''}${ownUrls.has(r.id) ? 'Egen inspelning' + (r.added ? ' · tillagd ' + esc(new Date(r.added).toLocaleDateString('sv-SE')) : '') : '<b style="color:#c0392b">Ljudfilen finns inte på den här enheten</b>'}`
+    : `<span class="q ${esc(r.q)}">${esc(r.q || '–')}</span><b>${esc(sweType(r.type))}</b> · ${esc(r.length)}${offline.has(fileUrl(r)) ? '<span class="off">Offline</span>' : ''}<br>
    ${esc(place)}<br>
-   <a href="https://xeno-canto.org/${esc(r.id)}" target="_blank" rel="noopener">XC${esc(r.id)}</a> · ${esc(r.rec)}${r.lic ? ` · <a href="${esc(r.lic)}" target="_blank" rel="noopener">licens</a>` : ''}
+   <a href="https://xeno-canto.org/${esc(r.id)}" target="_blank" rel="noopener">XC${esc(r.id)}</a> · ${esc(r.rec)}${r.lic ? ` · <a href="${esc(r.lic)}" target="_blank" rel="noopener">licens</a>` : ''}`}
   </div>
   <div class="row" style="margin:0"><button class="icon${repeatId === String(r.id) ? ' on' : ''}" data-act="repeat" aria-pressed="${repeatId === String(r.id)}" aria-label="Upprepa" title="Upprepa">${ICON.repeat}</button>${opts.listActions || `<button class="icon ${fav ? 'on' : ''}" data-act="fav" aria-label="Lägg i lista">${fav ? ICON.heartOn : ICON.heart}</button>`}</div>
   ${sono ? `<div class="sono" data-act="seek" style="background-image:url('${esc(sono)}')"><i></i></div>` : ''}
@@ -767,10 +820,10 @@ const recIndex = new Map();
 function remember(list) { list.forEach(r => recIndex.set(String(r.id), r)); }
 
 function play(r, el) {
- if (current && current.rec.id === r.id && !audio.paused) { audio.pause(); return; }
- if (!current || current.rec.id !== r.id) {
-  audio.src = fileUrl(r);
- }
+ const src = r.own ? ownUrls.get(r.id) : fileUrl(r);
+ if (current && current.rec.id === r.id && !audio.paused && audio.src === src) { audio.pause(); return; }
+ if (!src) { toast('Ljudfilen för den här egna inspelningen finns inte på den här enheten.'); return; }
+ if (!current || current.rec.id !== r.id || audio.src !== src) audio.src = src;
  current = { rec: r, el };
  audio.loop = repeatId === String(r.id);
  audio.play().catch(() => {});
@@ -948,11 +1001,12 @@ function renderLists() {
   <div>${l ? `
    <div class="lhead"><h2>${esc(l.name)}</h2>
     ${l.items.length ? `<button class="btn" id="playAll">Spela alla</button><button class="btn sec${repeatList ? ' on' : ''}" id="repList" aria-pressed="${repeatList}">${ICON.repeat} Upprepa listan</button>` : ''}
-    ${hasCache && l.items.length ? (() => { const left = l.items.filter(i => !offline.has(fileUrl(i))).length;
-     return `<button class="btn sec${left ? '' : ' on'}" id="offl">${left ? (left === l.items.length ? 'Spara offline' : `Spara offline (${left} kvar)`) : 'Sparad offline'}</button>`; })() : ''}<button class="btn sec" id="expOne">Spara listan</button><button class="btn sec" id="ren">Byt namn</button><button class="btn sec" id="del">Ta bort</button></div>
+    ${hasCache && l.items.length ? (() => { const left = l.items.filter(i => !i.own && !offline.has(fileUrl(i))).length;
+     if (l.items.every(i => i.own)) return '';
+     return `<button class="btn sec${left ? '' : ' on'}" id="offl">${left ? (left === l.items.length ? 'Spara offline' : `Spara offline (${left} kvar)`) : 'Sparad offline'}</button>`; })() : ''}<button class="btn sec" id="addOwn">Lägg till egen inspelning</button><button class="btn sec" id="expOne">Spara listan</button><button class="btn sec" id="ren">Byt namn</button><button class="btn sec" id="del">Ta bort</button></div>
    ${l.items.length ? l.items.map((r, i) => recCard(r, { showName: true, listActions:
      `<button class="icon" data-up="${i}" aria-label="Flytta upp" ${i ? '' : 'disabled'}>${ICON.up}</button><button class="icon" data-rm="${i}" aria-label="Ta bort ur listan">${ICON.x}</button>` })).join('')
-    : '<p class="empty">Listan är tom. Sök efter en fågel och tryck på hjärtat för att spara ett läte här.</p>'}`
+    : '<p class="empty">Listan är tom. Sök efter en fågel och tryck på hjärtat för att spara ett läte här, eller lägg till en egen inspelning från telefonen.</p>'}`
   : '<p class="empty">Du har inga listor ännu. Skapa en till vänster.</p>'}</div></div>`;
 
  v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { activeList = b.dataset.open; renderLists(); });
@@ -961,11 +1015,19 @@ function renderLists() {
  $('exp').onclick = () => exportLists();
  $('imp').onclick = openImport;
  if (!l) return;
- v.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { l.items.splice(+b.dataset.rm, 1); save(); renderLists(); });
+ v.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+  const it = l.items[+b.dataset.rm];
+  const lastCopy = it.own && !lists.some(x => x !== l && x.items.some(i => i.id === it.id));
+  const removeIt = () => { l.items.splice(l.items.indexOf(it), 1); save(); if (it.own) cleanupOwn([it.id]); renderLists(); };
+  if (!lastCopy) return removeIt();
+  openPop(`<h3>Ta bort din egen inspelning?</h3><p>”${esc(it.sv)}” finns inte i någon annan lista, så ljudfilen raderas från appen. Originalfilen i din telefon påverkas inte.</p><div class="row"><button class="btn" id="yes">Ta bort</button><button class="btn sec" id="no">Avbryt</button></div>`);
+  $('no').onclick = closePop; $('yes').onclick = () => { closePop(); removeIt(); };
+ });
  v.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [l.items[i - 1], l.items[i]] = [l.items[i], l.items[i - 1]]; save(); renderLists(); });
  const rlb = $('repList'); if (rlb) rlb.onclick = () => { repeatList = !repeatList; paint(); };
  const pa = $('playAll'); if (pa) pa.onclick = () => { queue = { items: l.items, i: 0 }; play(l.items[0], null); };
  $('expOne').onclick = () => exportLists(l.id);
+ $('addOwn').onclick = () => openAddOwn(l);
  const ob = $('offl'); if (ob) ob.onclick = () => openOffline(l);
  $('ren').onclick = () => {
   openPop(`<h3>Byt namn på listan</h3><form id="rf"><input type="text" id="rn" value="${esc(l.name)}"><div class="row"><button class="btn">Spara</button><button type="button" class="btn sec" id="cx">Avbryt</button></div></form>`);
@@ -973,14 +1035,30 @@ function renderLists() {
   $('rf').onsubmit = e => { e.preventDefault(); const n = $('rn').value.trim(); if (n) { l.name = n; save(); } closePop(); renderLists(); };
  };
  $('del').onclick = () => {
-  openPop(`<h3>Ta bort ”${esc(l.name)}”?</h3><p>Listan och dess ${l.items.length} läten tas bort. Själva inspelningarna finns kvar på xeno-canto.</p><div class="row"><button class="btn" id="yes">Ta bort</button><button class="btn sec" id="no">Avbryt</button></div>`);
+  openPop(`<h3>Ta bort ”${esc(l.name)}”?</h3><p>Listan och dess ${l.items.length} läten tas bort. Inspelningarna från xeno-canto finns kvar där.${l.items.some(i => i.own) ? ' Dina egna inspelningar i listan raderas från appen om de inte finns i någon annan lista. Originalfilerna i telefonen påverkas inte.' : ''}</p><div class="row"><button class="btn" id="yes">Ta bort</button><button class="btn sec" id="no">Avbryt</button></div>`);
   $('no').onclick = closePop;
-  $('yes').onclick = () => { lists = lists.filter(x => x.id !== l.id); save(); closePop(); renderLists(); };
+  $('yes').onclick = () => { const own = l.items.filter(i => i.own).map(i => i.id); lists = lists.filter(x => x.id !== l.id); save(); cleanupOwn(own); closePop(); renderLists(); };
  };
  paint();
 }
 
-const backupText = sel => JSON.stringify({ app: 'fagellaten', version: 1, saved: new Date().toLocaleString('sv-SE'), lists: sel }, null, 1);
+// withAudio: lägg in egna ljudfiler i kopian (som text), så att de följer med till en annan enhet
+async function backupText(sel, withAudio) {
+ let out = sel;
+ if (withAudio) {
+  out = [];
+  for (const l of sel) {
+   const items = [];
+   for (const it of l.items) {
+    if (!it.own) { items.push(it); continue; }
+    let audio = null; try { const v = await idb.get(it.id); if (v?.blob) audio = await blobToDataUrl(v.blob); } catch {}
+    items.push(audio ? { ...it, audio } : it);
+   }
+   out.push({ ...l, items });
+  }
+ }
+ return JSON.stringify({ app: 'fagellaten', version: 1, saved: new Date().toLocaleString('sv-SE'), lists: out }, null, 1);
+}
 // Filnamn utan tecken som filsystem inte tål, t.ex. fagellaten-Skogen-2026-12-15.json
 const backupName = sel => `fagellaten-${sel.length === 1 ? sel[0].name.replace(/[\\/:*?"<>|]+/g, '').trim().replace(/\s+/g, '-') || 'lista' : 'alla-listor'}-${new Date().toLocaleDateString('sv-SE')}.json`;
 
@@ -994,13 +1072,26 @@ function exportLists(onlyId) {
     <option value="">Alla listor (${lists.length})</option>
     ${lists.map(l => `<option value="${esc(l.id)}">${esc(l.name)} (${l.items.length})</option>`).join('')}
    </select></label>`}
+  <label id="exOwnRow" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="exOwn" checked style="width:20px;height:20px;accent-color:var(--acc)"> Ta med mina egna ljudfiler (gör kopian större)</label>
   <div class="row"><button class="btn" id="exFile">Spara som fil</button><button class="btn sec" id="exCopy">Kopiera som text</button></div>
   <p id="exMsg" role="status" style="font-size:14px;color:var(--soft)">Tips för iPhone: välj <b>Spara i Filer</b> och sedan <b>iCloud Drive</b>, så hittar du filen när du importerar. Med <b>Kopiera som text</b> kan du klistra in kopian i Anteckningar.</p>
   <div class="row"><button class="btn sec" id="exClose" style="margin-left:auto">Stäng</button></div>`);
  $('exClose').onclick = closePop;
- const w = $('exWhich'); if (w) w.onchange = () => { sel = w.value ? lists.filter(l => l.id === w.value) : lists; };
+ // Kopian förbereds direkt, så att knapparna kan dela/kopiera i samma tryck (krävs på iPhone)
+ let prepared = null, prepNo = 0;
+ const prep = async () => {
+  const no = ++prepNo; prepared = null;
+  const hasOwn = sel.some(l => l.items.some(i => i.own));
+  $('exOwnRow').hidden = !hasOwn;
+  const t = await backupText(sel, hasOwn && $('exOwn').checked);
+  if (no === prepNo) prepared = t;
+ };
+ prep();
+ $('exOwn').onchange = prep;
+ const w = $('exWhich'); if (w) w.onchange = () => { sel = w.value ? lists.filter(l => l.id === w.value) : lists; prep(); };
  $('exFile').onclick = async () => {
-  const text = backupText(sel);
+  if (!prepared) { $('exMsg').textContent = 'Förbereder kopian, tryck igen om en sekund.'; return; }
+  const text = prepared;
   const file = new File([text], backupName(sel), { type: 'application/json' });
   // Dela-menyn låter iPhone spara direkt i Filer/iCloud Drive
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1013,7 +1104,8 @@ function exportLists(onlyId) {
   $('exMsg').textContent = 'Filen laddas ner till mappen Hämtade filer.';
  };
  $('exCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText(backupText(sel)); $('exMsg').innerHTML = '<b>Kopierat!</b> Klistra in texten i till exempel Anteckningar och spara den där.'; }
+  if (!prepared) { $('exMsg').textContent = 'Förbereder kopian, tryck igen om en sekund.'; return; }
+  try { await navigator.clipboard.writeText(prepared); $('exMsg').innerHTML = '<b>Kopierat!</b> Klistra in texten i till exempel Anteckningar och spara den där.'; }
   catch { $('exMsg').textContent = 'Kunde inte kopiera. Använd Spara som fil i stället.'; }
  };
 }
@@ -1055,8 +1147,16 @@ function importText(t) {
 }
 
 // Lägger till listor. Finns redan en lista med samma namn läggs bara nya läten till i den.
-function addLists(inc) {
+async function addLists(inc) {
  let nl = 0, ni = 0;
+ // Egna ljudfiler som följer med i kopian sparas i appen, och tas bort ur själva listdatan
+ for (const x of inc) for (const i of x.items) {
+  if (i && i.own && typeof i.audio === 'string' && i.audio.startsWith('data:')) {
+   try { const blob = await dataUrlToBlob(i.audio); await idb.put(String(i.id), { blob, type: blob.type, name: i.sv || 'Egen inspelning' }); } catch {}
+  }
+  if (i) delete i.audio;
+ }
+ await loadOwn();
  inc.forEach(x => {
   const items = x.items.filter(i => i && i.id).map(i => ({ ...i, id: String(i.id) }));
   const name = String(x.name || 'Importerad lista');
@@ -1069,9 +1169,64 @@ function addLists(inc) {
  $('imMsg').innerHTML = nl || ni ? `<b style="color:#2f7d4f">Klart!</b> ${nl} ${nl === 1 ? 'ny lista' : 'nya listor'} och ${ni} ${ni === 1 ? 'läte' : 'läten'} importerades.` : '<b style="color:#2f7d4f">Klart!</b> Allt i kopian fanns redan i dina listor.';
 }
 
+/* ---------- Lägg till egen inspelning ---------- */
+function openAddOwn(l) {
+ openPop(`<h3>Lägg till egen inspelning</h3>
+  <p style="font-size:14px;color:var(--soft)">Filen sparas bara i appen på den här telefonen. Den laddas inte upp någonstans och syns inte för andra som använder appen.</p>
+  <form id="ownForm">
+   <label class="btn sec" style="display:grid;place-items:center;cursor:pointer;padding:0 20px;margin-bottom:6px" id="ownPick">Välj ljudfil<input type="file" id="ownFile" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.flac" hidden></label>
+   <p id="ownFileName" style="font-size:14px;margin:0 0 10px;color:var(--soft)">Ingen fil vald</p>
+   <p style="margin:8px 0 4px">Fågelart</p>
+   <input type="text" id="ownName" placeholder="t.ex. Koltrast" autocomplete="off">
+   <p id="ownLatin" style="font-size:13px;color:var(--soft);margin:4px 0 0;min-height:18px"></p>
+   <p style="margin:8px 0 4px">Typ av läte</p>
+   <select id="ownType" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;color:var(--ink)">
+    <option value="song">Sång</option><option value="call">Lockläte</option><option value="alarm call">Varningsläte</option><option value="flight call">Flyktläte</option><option value="Annat">Annat</option>
+   </select>
+   <p style="margin:8px 0 4px">Anteckning (valfritt)</p>
+   <input type="text" id="ownNote" placeholder="t.ex. Hemma i trädgården, maj 2026">
+   <p id="ownMsg" role="status"></p>
+   <div class="row"><button class="btn" id="ownSave">Spara</button><button type="button" class="btn sec" id="ownCancel">Avbryt</button></div>
+  </form>`);
+ let file = null;
+ const match = () => { const n = norm($('ownName').value); return n ? BIRDS.find(b => norm(b.sv) === n) : null; };
+ $('ownName').oninput = () => { const m = match(); $('ownLatin').textContent = m ? m.la : ''; };
+ $('ownFile').onchange = e => {
+  file = e.target.files[0] || null;
+  $('ownFileName').textContent = file ? `${file.name} (${(file.size / 1048576).toLocaleString('sv-SE', { maximumFractionDigits: 1 })} MB)` : 'Ingen fil vald';
+  if (file && !$('ownName').value) {   // föreslå art från filnamnet om det matchar
+   const base = norm(file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '));
+   const m = BIRDS.find(b => base.startsWith(norm(b.sv)));
+   if (m) { $('ownName').value = m.sv; $('ownLatin').textContent = m.la; }
+  }
+ };
+ $('ownCancel').onclick = closePop;
+ $('ownForm').onsubmit = async e => {
+  e.preventDefault();
+  const msg = $('ownMsg');
+  if (!file) { msg.innerHTML = '<b style="color:#c0392b">Välj en ljudfil först.</b>'; return; }
+  if (file.type && !file.type.startsWith('audio/') && !file.type.startsWith('video/')) { msg.innerHTML = '<b style="color:#c0392b">Filen verkar inte vara en ljudfil.</b>'; return; }
+  const btn = $('ownSave'); btn.disabled = true; btn.textContent = 'Sparar…';
+  const dur = await durationOf(file);
+  const m = match();
+  const id = newOwnId();
+  try {
+   try { await navigator.storage?.persist?.(); } catch {}
+   await idb.put(id, { blob: file, type: file.type, name: file.name });
+  } catch {
+   msg.innerHTML = '<b style="color:#c0392b">Det gick inte att spara filen.</b> Telefonen kan ha för lite lagringsutrymme.'; btn.disabled = false; btn.textContent = 'Spara'; return;
+  }
+  ownUrls.set(id, URL.createObjectURL(file));
+  const it = { id, own: true, sv: $('ownName').value.trim() || 'Egen inspelning', gen: m ? m.la.split(' ')[0] : '', sp: m ? m.la.split(' ')[1] : '',
+   type: $('ownType').value, length: dur ? fmtLen(dur) : '', loc: $('ownNote').value.trim(), rec: 'Egen inspelning', q: '', added: Date.now() };
+  l.items.push(it); remember([it]); save(); closePop(); renderLists();
+  toast('Din inspelning är sparad i listan.');
+ };
+}
+
 /* ---------- Spara listor offline ---------- */
 async function openOffline(l) {
- const left = l.items.filter(i => !offline.has(fileUrl(i)));
+ const left = l.items.filter(i => !i.own && !offline.has(fileUrl(i)));
  openPop(`<h3>${left.length ? 'Spara offline' : 'Sparad offline'}: ${esc(l.name)}</h3>
   ${left.length
    ? `<p>Ljuden laddas ner till telefonen så att du kan lyssna utan internet. ${left.length} ${left.length === 1 ? 'läte' : 'läten'} återstår (oftast 0,5–5 MB per läte). Ha gärna wifi.</p>`
@@ -1079,7 +1234,7 @@ async function openOffline(l) {
   <div class="bar" id="ofBar" hidden><i></i></div>
   <p id="ofMsg" role="status" style="font-size:14px;color:var(--soft)"></p>
   <div class="row">${left.length ? '<button class="btn" id="ofGo">Ladda ner</button>' : ''}
-   ${left.length < l.items.length ? '<button class="btn sec" id="ofDel">Ta bort offline-kopior</button>' : ''}
+   ${l.items.some(i => !i.own && offline.has(fileUrl(i))) ? '<button class="btn sec" id="ofDel">Ta bort offline-kopior</button>' : ''}
    <button class="btn sec" id="ofClose" style="margin-left:auto">Stäng</button></div>`);
  $('ofClose').onclick = closePop;
  const go = $('ofGo'); if (go) go.onclick = () => downloadList(l);
@@ -1090,7 +1245,7 @@ async function downloadList(l) {
  const bar = $('ofBar'), msg = $('ofMsg'); bar.hidden = false;
  try { await navigator.storage?.persist?.(); } catch {}   // be telefonen att inte rensa bort filerna
  const c = await caches.open(AUDIO_CACHE);
- const todo = l.items.filter(i => !offline.has(fileUrl(i)));
+ const todo = l.items.filter(i => !i.own && !offline.has(fileUrl(i)));
  let done = 0, failed = 0;
  for (const it of todo) {
   msg.textContent = `Laddar ner ${done + 1} av ${todo.length}: ${it.sv || it.en || ''}…`;
@@ -1114,7 +1269,7 @@ async function removeOffline(l) {
  const keep = new Set(lists.filter(x => x !== l).flatMap(x => x.items).map(fileUrl));   // används i andra listor
  const c = await caches.open(AUDIO_CACHE);
  for (const it of l.items) {
-  if (keep.has(fileUrl(it))) continue;
+  if (it.own || keep.has(fileUrl(it))) continue;   // egna inspelningar raderas inte här
   await c.delete(fileUrl(it)); if (sonoUrl(it)) await c.delete(sonoUrl(it));
   offline.delete(fileUrl(it));
  }
@@ -1160,7 +1315,7 @@ if (!store.get('xc-key', '')) {
  out.innerHTML = `<div class="notice">Välkommen! För att hämta läten behöver appen en gratis API-nyckel från xeno-canto. <button class="btn" id="goKey" style="margin-left:8px">Ange nyckel</button></div>`;
  $('goKey').onclick = openKey;
 } else out.innerHTML = '<p class="empty">Skriv ett svenskt fågelnamn ovan. Förslag visas medan du skriver.</p>';
-refreshOffline().then(() => { if (!$('viewLists').hidden) renderLists(); });
+Promise.all([refreshOffline(), loadOwn()]).then(() => { if (!$('viewLists').hidden) renderLists(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
   // Leta efter en ny version varje gång appen öppnas eller kommer tillbaka i förgrunden
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
