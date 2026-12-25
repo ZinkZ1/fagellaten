@@ -312,7 +312,7 @@ function dayName(date, today) {
 }
 const todayLocal = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date());
 
-const KEY = 'strack-data', SKEY = 'strack-season', MAX_AGE = 60 * 60 * 1000;
+const KEY = 'orskar-data', SKEY = 'orskar-season', MAX_AGE = 60 * 60 * 1000;
 let busy = false;
 
 async function getData(force) {
@@ -357,7 +357,7 @@ async function render(el, force) {
  const key = choice === 'auto' ? (auto || nextSeason(today)) : choice;
  const S = SEASONS[key];
  const head = `<div class="fhead">
-   <div><h2>Sträckprognos för Örskär</h2><p class="fsub">${esc(S.name)}: ${esc(S.dirText)}lig vind, fåglar från ${esc(S.from)}.</p></div>
+   <p class="fsub"><b>${esc(S.name)}</b><br>${esc(S.dirText[0].toUpperCase() + S.dirText.slice(1))}lig vind, fåglar från ${esc(S.from)}.</p>
    <div class="row" style="margin:0">
     <select id="fSeason" aria-label="Säsong">
      <option value="auto"${choice === 'auto' ? ' selected' : ''}>Säsong: automatiskt</option>

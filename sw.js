@@ -3,7 +3,7 @@
 // Övriga anrop till xeno-canto (sökningar och ljud) går direkt mot nätet.
 const CACHE = 'fagellaten-v11';
 const AUDIO = 'fagellaten-ljud';   // byts aldrig ut vid uppdateringar
-const SHELL = ['./', './index.html', './strack.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './arter.txt'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './arter.txt'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
@@ -13,7 +13,8 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE && k !== AUDIO).map(k => caches.delete(k)));
+    // Rensa bara egna gamla versioner. Andra appar på samma domän (t.ex. orskar/) har egna cachar.
+    await Promise.all(keys.filter(k => k.startsWith('fagellaten-v') && k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
     // Ladda om öppna fönster så att den nya versionen syns direkt
     const wins = await self.clients.matchAll({ type: 'window' });

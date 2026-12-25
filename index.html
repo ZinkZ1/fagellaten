@@ -30,12 +30,12 @@ button{cursor:pointer}
 header{background:var(--band);color:var(--bandink);padding:22px 0 26px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .top h1{font-size:clamp(30px,5vw,44px);flex:1 1 auto;white-space:nowrap}
-@media(max-width:600px){nav{width:100%}nav button{flex:1 1 auto;padding:8px 4px;font-size:15px;white-space:nowrap}.sub{display:none}}
+@media(max-width:600px){nav{width:100%}nav button{flex:1;padding:8px 10px}.sub{display:none}}
 .top h1 svg{vertical-align:-4px;margin-right:6px}
 nav{display:flex;gap:6px}
 nav button,.ghost{background:transparent;border:1.5px solid #ffffff40;border-radius:999px;padding:9px 16px;min-height:44px;color:var(--bandink)}
 nav button[aria-pressed=true]{background:var(--bandink);color:var(--band);border-color:var(--bandink)}
-form.search{display:flex;gap:8px;margin-top:18px}form.search[hidden]{display:none}
+form.search{display:flex;gap:8px;margin-top:18px}
 form.search .combo{flex:1;position:relative}
 #sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;margin:0;padding:6px;list-style:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0004;max-height:min(60vh,420px);overflow-y:auto}
 #sugg li{display:block;padding:8px 12px;min-height:44px;border-radius:8px;cursor:pointer;line-height:1.3}
@@ -97,28 +97,6 @@ main.wrap{padding-top:24px;padding-bottom:60px}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 footer{color:var(--soft);font-size:13px;padding:20px 0 40px;border-top:1px solid var(--line)}
 a{color:inherit}
-.fhead{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
-.fhead h2{font-size:clamp(26px,4vw,34px)}
-.fsub{color:var(--soft);margin:6px 0 0}
-.fhead select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px;font-size:16px}
-.fday{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
-.fday summary{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px;cursor:pointer;list-style:none}
-.fday summary::-webkit-details-marker{display:none}
-.fday[open]{border-color:var(--soft)}
-.fscore{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 22px Literata,Georgia,serif}
-.fmain b{font-size:18px}
-.flab{font-weight:600;font-size:14px;margin-left:6px}
-.fsum{display:block;color:var(--soft);font-size:14px;line-height:1.35;margin-top:2px}
-.fwx{text-align:right;font-size:14px;color:var(--soft);line-height:1.35;white-space:nowrap}
-@media(max-width:480px){.fwx{display:none}.fday summary{grid-template-columns:56px 1fr}}
-.fparts{list-style:none;margin:0;padding:0 14px 14px;font-size:14px;line-height:1.45}
-.fparts li{padding:8px 0;border-top:1px solid var(--line)}
-.fparts small{color:var(--soft)}
-.fparts .neg{color:#b5482a}.fparts .pos{color:#2f7d4f}
-.fparts .fwx2{color:var(--soft)}
-.fbar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:6px}
-.fbar i{display:block;height:100%;background:var(--acc)}
-.fnote{color:var(--soft);font-size:13px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -129,7 +107,6 @@ a{color:inherit}
    <nav>
     <button id="tabSearch" aria-pressed="true">Sök</button>
     <button id="tabLists" aria-pressed="false">Mina listor</button>
-    <button id="tabForecast" aria-pressed="false">Prognos</button>
     <button id="tabKey" aria-pressed="false" title="Inställningar">Nyckel</button>
    </nav>
   </div>
@@ -148,7 +125,6 @@ a{color:inherit}
 <main class="wrap">
  <section id="viewSearch"><div id="out"></div></section>
  <section id="viewLists" hidden></section>
- <section id="viewForecast" hidden></section>
 </main>
 
 <footer class="wrap">Alla inspelningar kommer från <a href="https://xeno-canto.org" target="_blank" rel="noopener">xeno-canto.org</a> och tillhör respektive inspelare under angiven Creative Commons-licens. Svenska fågelnamn från <a href="https://github.com/birdnet-team/BirdNET-Analyzer" target="_blank" rel="noopener">BirdNET</a> (Cornell Lab of Ornithology och TU Chemnitz, CC BY-NC-SA 4.0). Favoritlistorna sparas bara i den här webbläsaren. Använd Exportera för att ta med dem till en annan enhet.</footer>
@@ -157,7 +133,6 @@ a{color:inherit}
 <audio id="audio" preload="none"></audio>
 <div id="toast" role="status" hidden></div>
 
-<script src="strack.js"></script>
 <script>
 {
 /* ---------- Svenska → latinska namn ---------- */
@@ -1165,19 +1140,12 @@ function openKey() {
 function show(which) {
  $('viewSearch').hidden = which !== 'search';
  $('viewLists').hidden = which !== 'lists';
- $('viewForecast').hidden = which !== 'forecast';
- $('form').hidden = which === 'forecast';
- document.querySelector('header .sub').hidden = which === 'forecast';
  $('tabSearch').setAttribute('aria-pressed', which === 'search');
  $('tabLists').setAttribute('aria-pressed', which === 'lists');
- $('tabForecast').setAttribute('aria-pressed', which === 'forecast');
- if (which === 'lists') renderLists();
- else if (which === 'forecast') window.Strack.render($('viewForecast'));
- else renderResults();
+ if (which === 'lists') renderLists(); else renderResults();
 }
 $('tabSearch').onclick = () => show('search');
 $('tabLists').onclick = () => show('lists');
-$('tabForecast').onclick = () => show('forecast');
 $('tabKey').onclick = openKey;
 
 if (!store.get('xc-key', '')) {

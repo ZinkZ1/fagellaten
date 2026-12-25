@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fågelväder Örskär</title>
+<meta name="description" content="Sträckprognos för fågelskådning på Örskär: betyg för de kommande sju dagarna utifrån vind, värme, moln och regn längs sträckvägarna.">
+<meta name="theme-color" content="#1d4744">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fågelväder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0d1a1a);--ink:light-dark(#152626,#e6f0ef);--soft:light-dark(#566b6a,#9db3b1);
+ --band:#1d4744;--bandink:#f2f7f6;--acc:#e46b2e;--card:light-dark(#f2f6f5,#15292a);--line:light-dark(#d9e3e2,#24403f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:var(--bandink);padding:calc(22px + env(safe-area-inset-top)) 0 24px}
+header h1{font-size:clamp(28px,5vw,40px)}
+header h1 svg{vertical-align:-4px;margin-right:8px}
+header p{margin:6px 0 0;color:#c4d8d6;font-size:15px}
+main.wrap{padding-top:22px;padding-bottom:50px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:0 20px;min-height:44px;font-weight:600}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.notice{background:var(--card);border-left:4px solid var(--acc);padding:14px 16px;border-radius:8px;margin-bottom:16px}
+.empty{color:var(--soft);padding:30px 0}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+a{color:inherit}
+.fhead{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.fsub{color:var(--soft);margin:0}
+.fsub b{color:var(--ink);font-size:18px}
+.fhead select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px;font-size:16px}
+.fday{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.fday summary{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px;cursor:pointer;list-style:none}
+.fday summary::-webkit-details-marker{display:none}
+.fday[open]{border-color:var(--soft)}
+.fscore{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 22px Literata,Georgia,serif}
+.fmain b{font-size:18px}
+.flab{font-weight:600;font-size:14px;margin-left:6px}
+.fsum{display:block;color:var(--soft);font-size:14px;line-height:1.35;margin-top:2px}
+.fwx{text-align:right;font-size:14px;color:var(--soft);line-height:1.35;white-space:nowrap}
+@media(max-width:480px){.fwx{display:none}.fday summary{grid-template-columns:56px 1fr}}
+.fparts{list-style:none;margin:0;padding:0 14px 14px;font-size:14px;line-height:1.45}
+.fparts li{padding:8px 0;border-top:1px solid var(--line)}
+.fparts small{color:var(--soft)}
+.fparts .neg{color:#b5482a}.fparts .pos{color:#2f7d4f}
+.fparts .fwx2{color:var(--soft)}
+.fbar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.fbar i{display:block;height:100%;background:var(--acc)}
+.fnote{color:var(--soft);font-size:13px;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg>Fågelväder Örskär</h1>
+  <p>Sträckprognos för de kommande sju dagarna</p>
+ </div>
+</header>
+<main class="wrap" id="app"></main>
+<script src="strack.js"></script>
+<script>
+Strack.render(document.getElementById('app'));
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+ document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+}).catch(() => {});
+</script>
+</body>
+</html>
