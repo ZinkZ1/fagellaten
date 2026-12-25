@@ -14,5 +14,3 @@ Inspelningarna tillhör respektive inspelare under angiven Creative Commons-lice
 ## Fågelnamn
 
 `arter.txt` innehåller svenska namn på omkring 6 500 arter. Den bygger på BirdNET-Analyzers svenska artlista ([birdnet-team/BirdNET-Analyzer](https://github.com/birdnet-team/BirdNET-Analyzer), Cornell Lab of Ornithology och Chemnitz University of Technology) under licensen [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Den är kompletterad med alternativa namn och en markering för arter som förekommer i Sverige och Europa. Den bearbetade listan delas under samma licens.
-
-Mappen `orskar/` innehåller en separat app, Fågelväder Örskär. Se `orskar/README.md`.
